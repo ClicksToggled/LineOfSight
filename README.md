@@ -30,7 +30,7 @@
 Park the car, pitch the tent, drop a pin at the meeting point. Later, LineOfSight points you straight back to it.
 You won't see a map or a route, just an arrow that turns as you turn, how far away the place is, and whether it's above or below you.
 
-- **One-tap save:** averages your GPS fix for a few seconds so the point is as accurate as your phone allows.
+- **Precise save:** averages a fresh GPS fix every second for 12–30 seconds and drops stray readings, so the point is as accurate as your phone allows.
 - **Arrow guide:** a plain arrow points at the place, turning as you turn. A ring of dots lights up on the side you need to walk.
 - **Distance and height:** shows metres or kilometres to go, and how far above or below you the place is.
 - **Your places, your way:** rename a place, pick one of 21 icons or use your own image, add photos of landmarks, and write a reminder note.
@@ -48,11 +48,11 @@ You won't see a map or a route, just an arrow that turns as you turn, how far aw
 
 ## How it works
 
-1. **Save where you are.** Tap **Save my location**. The app collects GPS readings for about four seconds and averages them, giving more weight to the more accurate ones.
+1. **Save where you are.** Tap **Save my location** and hold still. The app reads the GPS every second and averages the readings, giving more weight to the more accurate ones and leaving out any that stray far from the rest. It stops once the position has settled (at least 12 seconds, at most 30). The button shows the estimated accuracy as it improves, and tapping it again saves straight away.
 2. **Name it.** Give the place a name and an icon, add photos or a note, then tap **Done**. Nothing is stored until you tap Done. Back or Discard throws the place away.
 3. **Follow the arrow.** Pick the place from your list and hold your phone flat. The arrow turns toward the place, and the distance counts down. When you're within a few metres it says **You're here**.
 
-Under the hood: distance uses the haversine formula, direction comes from the initial great-circle bearing minus your compass heading, and the arrow always takes the shortest turn so it never spins the long way round. The full share-text format is in [`docs/share-format.md`](docs/share-format.md).
+Under the hood: while you follow the arrow, the position is smoothed with a small Kalman filter, so the distance and arrow don't jump about when you stand still. Distance uses the haversine formula, direction comes from the initial great-circle bearing minus your compass heading, and the arrow always takes the shortest turn so it never spins the long way round. The full share-text format is in [`docs/share-format.md`](docs/share-format.md).
 
 ## Install
 
@@ -83,7 +83,7 @@ It installs like an app and works offline after the first open.
 
 ## Tips for an accurate arrow
 
-- Save the place while standing still, with a clear view of the sky.
+- Save the place while standing still, with a clear view of the sky, and let the save run its full time. Phone GPS errors drift slowly, so the longer it averages the better.
 - Hold the phone flat, screen up, in front of you.
 - If the arrow seems off, move the phone in a figure-of-eight once to recalibrate the compass.
 - GPS is usually accurate to about 3–10 m outdoors. Inside buildings or between tall ones it gets worse.

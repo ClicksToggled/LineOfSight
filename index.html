@@ -306,7 +306,7 @@ h3 small{min-width:30px;height:30px;padding:0 9px;border-radius:99px;background:
   <div class="savep">
     <span class="status" id="gpsPill" role="status"><i></i><span>GPS …</span></span>
     <h2>Save this spot</h2>
-    <p>Mark where you are now. The arrow brings you back, even offline.</p>
+    <p id="saveSub">Mark where you are now. The arrow brings you back, even offline.</p>
     <button class="hero" id="saveBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14.2864C3.14864 15.1031 2 16.2412 2 17.5C2 19.9853 6.47715 22 12 22C17.5228 22 22 19.9853 22 17.5C22 16.2412 20.8514 15.1031 19 14.2864M18 8C18 12.0637 13.5 14 12 17C10.5 14 6 12.0637 6 8C6 4.68629 8.68629 2 12 2C15.3137 2 18 4.68629 18 8ZM13 8C13 8.55228 12.5523 9 12 9C11.4477 9 11 8.55228 11 8C11 7.44772 11.4477 7 12 7C12.5523 7 13 7.44772 13 8Z"/></svg><span class="spin" aria-hidden="true"></span><span id="saveLbl">Save my location</span></button>
   </div>
   <h3><span>Saved places</span><small id="count"></small></h3>
@@ -485,15 +485,38 @@ function openGuide(w){cur=w;wasHere=false;$('#gNote').textContent=w.note||'';$('
 function render(){if($('#vList').classList.contains('on'))renderList();if($('#vGuide').classList.contains('on'))renderGuide()}
 $('#list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)openGuide(wps.find(w=>w.id===b.dataset.id))};
 
-// ---- saving (averages a few GPS fixes) ----
-$('#saveBtn').onclick=async()=>{
+// ---- saving: averages fresh GPS fixes until the position settles ----
+// Phone GPS errors drift slowly, so a few seconds of fixes are mostly the same error repeated: averaging over
+// longer (12–30 s) and dropping stray fixes is what really helps. Tap the button again to save straight away.
+let saving=null;
+function estimate(fixes){
+  if(!fixes.length)return null;
+  const fit=fs=>{let W=0,la=0,lo=0,al=0,aw=0;for(const f of fs){const w=1/Math.max(1,f.acc)**2;W+=w;la+=f.lat*w;lo+=f.lon*w;if(f.alt!=null){al+=f.alt*w;aw+=w}}
+    return {lat:la/W,lon:lo/W,alt:aw?al/aw:null}};
+  // ignore fixes much worse than the best ones, then any that sit far from the rest
+  const best=Math.min(...fixes.map(f=>f.acc));let fs=fixes.filter(f=>f.acc<=Math.max(best*2,best+8));
+  let c=fit(fs);const off=f=>dist(c,f),med=fs.map(off).sort((a,b)=>a-b)[fs.length>>1];
+  const kept=fs.filter(f=>off(f)<=Math.max(3*med,f.acc,3));if(kept.length>=2&&kept.length<fs.length){fs=kept;c=fit(fs)}
+  // honest error: errors over ~10 s are linked, so they only partly average out; never below the spread itself
+  const span=(fs[fs.length-1].t-fs[0].t)/1000,medAcc=fs.map(f=>f.acc).sort((a,b)=>a-b)[fs.length>>1];
+  const spread=Math.sqrt(fs.reduce((a,f)=>a+off(f)**2,0)/fs.length);
+  c.acc=Math.max(1.5,spread,medAcc/Math.sqrt(Math.min(fs.length,1+span/10)));c.n=fs.length;return c}
+function finishSave(){if(!saving)return;const sv=saving;saving=null;clearInterval(sv.iv);
+  const btn=$('#saveBtn');btn.classList.remove('busy');$('#saveLbl').textContent='Save my location';$('#saveSub').textContent='Mark where you are now. The arrow brings you back, even offline.';
+  const fresh=fixLog.filter(f=>f.t>=sv.t0-1500),e=estimate(fresh.length?fresh:fixLog.slice(-1))||{...pos};
+  buzz(10);openEdit({id:'w'+Date.now(),name:'Place '+(wps.length+1),icon:'pin',lat:e.lat,lon:e.lon,alt:e.alt??null,acc:e.acc,note:'',photos:[],t:Date.now()},true)}
+$('#saveBtn').onclick=()=>{
+  if(saving)return finishSave();   // second tap: save now with what we have
   if(!pos){if(loc!=='granted'&&loc!=='waiting')checkLoc(true);return toast(loc==='granted'||loc==='waiting'?'Still finding GPS — try again in a moment':'Allow location to save places')}
-  const btn=$('#saveBtn');btn.disabled=true;buzz(10);let fixes=[pos];
-  if(real){btn.classList.add('busy');$('#saveLbl').textContent='Getting an accurate fix…';const t0=Date.now();await new Promise(r=>{const iv=setInterval(()=>{fixes.push(pos);if(Date.now()-t0>4000){clearInterval(iv);r()}},500)})}
-  let W=0,la=0,lo=0,al=0,aw=0;for(const f of fixes){const w=1/Math.max(1,f.acc)**2;W+=w;la+=f.lat*w;lo+=f.lon*w;if(f.alt!=null){al+=f.alt*w;aw+=w}}
-  const w={id:'w'+Date.now(),name:'Place '+(wps.length+1),icon:'pin',lat:la/W,lon:lo/W,alt:aw?al/aw:null,acc:Math.min(...fixes.map(f=>f.acc)),note:'',photos:[],t:Date.now()};
-  btn.disabled=false;btn.classList.remove('busy');$('#saveLbl').textContent='Save my location';openEdit(w,true);
-};
+  if(!real)return finishSave();
+  buzz(10);$('#saveBtn').classList.add('busy');$('#saveSub').textContent='Averaging GPS for a sharper fix. Tap the button to save now.';
+  const sv=saving={t0:Date.now(),tick(){if(saving!==sv)return;const el=(Date.now()-sv.t0)/1000,fr=fixLog.filter(f=>f.t>=sv.t0-1500),e=estimate(fr);
+      $('#saveLbl').textContent=e?`Hold still · ±${e.acc<10?e.acc.toFixed(1):Math.round(e.acc)} m`:'Hold still…';
+      // done when good and settled (at least 12 s and 8 fixes, error ≤ 4 m), or after 30 s with whatever we have
+      if(e&&((el>=12&&e.n>=8&&e.acc<=4)||el>=30))finishSave()}};
+  sv.iv=setInterval(()=>sv.tick(),500);sv.tick()};
+// leaving the home screen or the app mid-save cancels it
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&saving){clearInterval(saving.iv);saving=null;$('#saveBtn').classList.remove('busy');$('#saveLbl').textContent='Save my location';$('#saveSub').textContent='Mark where you are now. The arrow brings you back, even offline.'}});
 
 // ---- edit ----
 const coordsTxt=w=>`${w.lat.toFixed(6)}, ${w.lon.toFixed(6)}${w.alt!=null?' · '+Math.round(w.alt)+' m high':''} · ±${Math.round(w.acc)} m`;
@@ -554,16 +577,37 @@ function locUI(){const c=$('#locCard'),t=LOC[loc];c.hidden=!t;
   const pl=$('#gpsPill');pl.className='status'+(pos&&(loc==='granted'||loc==='coarse')?'':' sim');
   pl.lastChild.textContent=pos&&(loc==='granted'||loc==='coarse')?`GPS ±${Math.round(pos.acc)} m`:loc==='checking'||loc==='waiting'||loc==='granted'?'Finding GPS…':'Location off';
   render()}
-const onFix=c=>{pos={lat:c.latitude,lon:c.longitude,alt:c.altitude,acc:c.accuracy};real=true;if(loc!=='coarse')loc='granted';locUI()};
+// Every raw fix is kept for a minute (saving averages them), and the live position is a smoothed estimate:
+// a small Kalman filter in local metres. It trusts each fix by its reported accuracy and allows for walking speed,
+// so the distance and arrow stop jumping around when you stand still but still follow you when you move.
+let fixLog=[],kf=null;
+const M_LAT=111320,mLon=lat=>111320*Math.cos(rad(lat));
+function smooth(f){
+  const R2=Math.max(1,f.acc)**2;
+  if(kf){const dt=Math.max(0,(f.t-kf.t)/1000),v=Math.max(2.5,1.5*(f.speed||0));   // a brisk walk, or faster if the GPS says you're moving faster
+    const P=kf.P+v*v*dt,dy=(f.lat-kf.lat)*M_LAT,dx=(f.lon-kf.lon)*mLon(kf.lat);
+    // after a long gap or a jump far beyond both error estimates, start again from this fix
+    if(dt>60||Math.hypot(dx,dy)>4*Math.sqrt(P+R2)+30)kf=null;
+    else{const K=P/(P+R2);kf={lat:kf.lat+K*dy/M_LAT,lon:kf.lon+K*dx/mLon(kf.lat),
+      alt:f.alt==null?kf.alt:kf.alt==null?f.alt:kf.alt+Math.min(1,K*1.5)*(f.alt-kf.alt),P:(1-K)*P,t:f.t}}}
+  if(!kf)kf={lat:f.lat,lon:f.lon,alt:f.alt,P:R2,t:f.t};
+  // accuracy shown stays the phone's own figure: GPS errors drift together, so the filter's smaller number would flatter it
+  return {lat:kf.lat,lon:kf.lon,alt:kf.alt,acc:f.acc}}
+const onFix=p=>{const c=p.coords,f={lat:c.latitude,lon:c.longitude,alt:c.altitude??null,acc:c.accuracy||99,speed:c.speed,t:p.timestamp||Date.now()};
+  if(fixLog.length&&f.t<=fixLog[fixLog.length-1].t)return;   // a repeat of a fix we already have
+  fixLog.push(f);while(fixLog.length&&f.t-fixLog[0].t>60000)fixLog.shift();
+  pos=smooth(f);real=true;if(loc!=='coarse')loc='granted';locUI();if(saving)saving.tick()};
 function onErr(e){const m=String((e&&(e.message||e.code))||'');
   if(e&&e.code===1||/denied|permission/i.test(m))loc='denied';
   else if(/disabled|not enabled|services|turned off|code.?2|unavailable/i.test(m)||e&&e.code===2)loc=pos?loc:'off';
   else return;   // a timeout just means no fix yet: keep waiting
   stopWatch();locUI()}
 function stopWatch(){if(watchId==null)return;try{NATIVE?Geo.clearWatch({id:watchId}):navigator.geolocation.clearWatch(watchId)}catch(_){}watchId=null}
-async function startWatch(){if(watchId!=null)return;const o={enableHighAccuracy:true,timeout:20000,maximumAge:0};
-  if(NATIVE){try{watchId=await Geo.watchPosition(o,(p,err)=>{if(err)onErr(err);else if(p)onFix(p.coords)})}catch(e){watchId=null;onErr(e)}}
-  else watchId=navigator.geolocation.watchPosition(p=>onFix(p.coords),onErr,o)}
+async function startWatch(){if(watchId!=null)return;
+  // interval/minimumUpdateInterval: without them Android sends a fix only every 5–20 s
+  const o={enableHighAccuracy:true,timeout:20000,maximumAge:0,interval:1000,minimumUpdateInterval:1000};
+  if(NATIVE){try{watchId=await Geo.watchPosition(o,(p,err)=>{if(err)onErr(err);else if(p)onFix(p)})}catch(e){watchId=null;onErr(e)}}
+  else watchId=navigator.geolocation.watchPosition(onFix,onErr,o)}
 // ask=true shows the system permission dialog if it is still allowed to
 async function checkLoc(ask){
   if(NATIVE){try{let st=await Geo.checkPermissions();

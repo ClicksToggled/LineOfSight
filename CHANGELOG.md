@@ -2,6 +2,14 @@
 
 All notable changes to LineOfSight are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.2.0] - 2026-12-06
+
+### Changed
+- **More accurate saves.** On Android the app now gets a GPS reading every second. Before, Android sent one only every 5–20 seconds, so a save often used a single reading.
+- Saving averages fresh readings for 12–30 seconds, leaves out stray ones, and stops once the position settles. The button shows the accuracy as it improves; tap it again to save right away.
+- The accuracy stored with a place is now an honest estimate for the averaged point, not the best single reading.
+- The live position in the guide is smoothed, so the distance and arrow stay steady when you stand still.
+
 ## [0.1.1] - 2026-12-06
 
 ### Fixed
