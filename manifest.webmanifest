@@ -1,0 +1,23 @@
+{
+  "name": "LineOfSight",
+  "short_name": "LineOfSight",
+  "description": "Save the exact spot you are standing on and follow one arrow back to it. Works offline, GPS only.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0D0D0E",
+  "theme_color": "#0D0D0E",
+  "categories": ["navigation", "travel", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "screenshots": [
+    { "src": "docs/screenshots/home.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Saved places" },
+    { "src": "docs/screenshots/guide.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Arrow guide" }
+  ]
+}

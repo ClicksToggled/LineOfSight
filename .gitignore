@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.taste-skill/
+# Android build output (added when the APK project lands)
+android/app/build/
+*.keystore
+*.jks
