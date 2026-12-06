@@ -444,7 +444,9 @@ const elevTxt=dz=>Math.abs(dz)<2?'Same height':`${Math.round(Math.abs(dz))} m ${
 function renderList(){
   const L=$('#list');
   $('#count').textContent=wps.length;$('#count').hidden=!wps.length;
-  if(!wps.length){L.dataset.k='';L.innerHTML='<li class="empty"><b>No saved places yet</b>Tap Save my location wherever you want to come back to.</li>';return}
+  // the list redraws on every GPS and compass update: only rebuild it when its contents change, or the fade-in replays and it flickers
+  if(!wps.length){if(L.dataset.k!=='empty'){L.dataset.k='empty';L.innerHTML='<li class="empty"><b>No saved places yet</b>Tap Save my location wherever you want to come back to.</li>';
+      if(listDrawn)L.firstChild.style.animation='none';listDrawn=true}return}
   const rows=wps.map(w=>({w,d:pos?dist(pos,w):null})).sort((a,b)=>(a.d??0)-(b.d??0));
   const key=rows.map(r=>r.w.id+r.w.name+(r.w.custom||r.w.icon).length).join();
   if(L.dataset.k!==key){L.dataset.k=key;

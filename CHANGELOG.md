@@ -2,6 +2,11 @@
 
 All notable changes to LineOfSight are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.1.1] - 2026-12-06
+
+### Fixed
+- The Saved places section flickered over and over when you had no saved places yet. It now draws once.
+
 ## [0.1.0] - 2026-12-06
 First public version: a web app, and an Android test build (APK).
 
