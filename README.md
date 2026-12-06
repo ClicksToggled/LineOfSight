@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://clickstoggled.github.io/LineOfSight/"><b>Open the web app</b></a> ·
-  <a href="../../releases">Download the APK</a> ·
+  <a href="../../releases/latest">Download the Android APK</a> ·
   <a href="#how-it-works">How it works</a>
 </p>
 
@@ -44,7 +44,7 @@ You won't see a map or a route, just an arrow that turns as you turn, how far aw
 |:---:|:---:|:---:|:---:|:---:|
 | <img src="docs/screenshots/welcome.png" width="160" alt="First-run guide"> | <img src="docs/screenshots/home.png" width="160" alt="Home"> | <img src="docs/screenshots/guide.png" width="160" alt="Arrow guide"> | <img src="docs/screenshots/edit.png" width="160" alt="Edit a place"> | <img src="docs/screenshots/share.png" width="160" alt="Share a place"> |
 
-<sub>Screenshots are taken from the built-in test mode at phone size (390 × 844), with the sample places loaded.</sub>
+<sub>Screenshots are taken at phone size (390 × 844) with a few example places saved.</sub>
 
 ## How it works
 
@@ -57,8 +57,23 @@ Under the hood: distance uses the haversine formula, direction comes from the in
 ## Install
 
 ### Android (APK)
-Download the latest `LineOfSight-x.y.z.apk` from [Releases](../../releases), open it on your phone, and allow installing from that source when Android asks.
-Then give the app location permission when it first asks.
+1. Download the latest `LineOfSight-x.y.z.apk` from [Releases](../../releases/latest) on your phone.
+2. Open it. If Android says installs from this source aren't allowed, tap **Settings**, turn on **Allow from this source**, and go back.
+3. Tap **Install**. Play Protect may warn that it doesn't recognise the developer, because the app isn't on the Play Store. Tap **More details › Install anyway**.
+4. Open LineOfSight, read the short guide and tap **Got it**. Android asks for location: choose **Precise** and **While using the app**.
+
+Needs Android 8.0 or newer.
+
+#### Permissions
+
+| Permission | Why |
+|---|---|
+| Precise location | Saves the exact spot and measures distance and direction to it. Asked the first time you open the app. |
+| Approximate location | Android asks for it together with precise location. If you only allow approximate, the app tells you the arrow could be far off and lets you switch to precise. |
+| Vibration | A short buzz when you save a place or arm Delete. Granted automatically. |
+
+The app has **no internet permission**, so it can't send anything anywhere. It needs no storage permission either: photos are picked with Android's own photo picker, and places are stored inside the app.
+If you tap **Don't allow** twice, Android stops asking. The app then shows where to turn location back on: **Settings › Apps › LineOfSight › Permissions › Location**.
 
 ### Any phone (web app)
 Open **https://clickstoggled.github.io/LineOfSight/** in Chrome (Android) or Safari (iPhone), then choose **Add to Home Screen**.
@@ -82,6 +97,10 @@ sw.js                   service worker that keeps the app working offline
 icons/                  app icon (SVG source and PNG sizes)
 docs/screenshots/       images used in this README
 docs/share-format.md    the text format used to share places
+fonts/                  DM Sans, bundled so the app needs no connection
+android/                Android project (Capacitor) that wraps index.html into the APK
+capacitor.config.json   app id, name and colours for the Android build
+scripts/copy-web.mjs    copies the web files into www/ for the Android build
 ```
 
 ## Run it locally
@@ -94,19 +113,33 @@ npx serve .
 python -m http.server 8000
 ```
 
-Location and compass need **https** or **localhost**. On a desktop with no GPS, the app switches to its test mode: a panel at the bottom lets you turn and walk without moving.
+Location and compass need **https** or **localhost**. A desktop usually has no GPS or compass, so test the guide on a phone.
+
+## Build the APK
+
+Needs Node 22+, and Android Studio (for its Android SDK and bundled Java).
+
+```bash
+npm install
+npm run sync                 # copy the web files into www/ and into the Android project
+cd android
+./gradlew assembleDebug      # APK lands in android/app/build/outputs/apk/debug/
+```
+
+If Gradle can't find Java or the SDK, set `JAVA_HOME` to Android Studio's `jbr` folder and `ANDROID_HOME` to your Android SDK folder.
 
 ## Roadmap
 
 - [x] Web app with offline support
-- [ ] Android APK on the Releases page
+- [x] Android APK on the Releases page (test build)
 - [ ] Bug fixes from real-world testing
 - [ ] Optional backup and restore of saved places
 
 ## Credits
 
 - Interface icons: [Untitled UI free icons](https://www.untitledui.com/free-icons)
-- Typeface: [DM Sans](https://fonts.google.com/specimen/DM+Sans) (SIL Open Font License 1.1)
+- Typeface: [DM Sans](https://fonts.google.com/specimen/DM+Sans), bundled in `fonts/` (SIL Open Font License 1.1)
+- Android wrapper: [Capacitor](https://capacitorjs.com) (MIT)
 
 See [`NOTICE.md`](NOTICE.md) for details.
 

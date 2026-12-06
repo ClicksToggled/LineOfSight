@@ -1,8 +1,8 @@
 // LineOfSight service worker: keeps the app working with no connection.
-// The app itself is cached on install; the DM Sans font is cached the first time it loads.
+// The app and its bundled DM Sans font are cached on install.
 // Bump VERSION whenever a file in SHELL changes so phones pick up the new copy.
-const VERSION = 'los-v1';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const VERSION = 'los-v2';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'fonts/dm-sans-latin.woff2', 'fonts/dm-sans-latin-ext.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -18,8 +18,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  const font = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
-  if (url.origin !== location.origin && !font) return;
+  if (url.origin !== location.origin) return;
 
   // pages: try the network first so updates show up, fall back to the cached copy offline
   if (req.mode === 'navigate') {

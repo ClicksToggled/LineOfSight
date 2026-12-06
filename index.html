@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LineOfSight</title>
 <meta name="description" content="LineOfSight saves the exact spot you are standing on and guides you back to it with one arrow. Works offline, GPS only.">
 <meta name="theme-color" content="#0D0D0E">
@@ -11,9 +11,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
 <style>
+/* DM Sans, bundled so the app needs no internet (SIL Open Font License, see fonts/OFL.txt) */
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/dm-sans-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/dm-sans-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 /* VOICE: calm and plain, a tool you trust when you're a bit lost.
    COLOUR: "ember": near-black surfaces and one orange. Cards are lit by a faint orange glow
    from one corner, like coals; the orange itself is kept for actions and the arrow. DM Sans only.
@@ -30,7 +31,7 @@
 *{box-sizing:border-box;min-width:0}
 html{background:var(--base)}
 body{margin:0;color:var(--ink);font:16px/1.5 var(--font);overflow-x:clip;-webkit-tap-highlight-color:transparent;min-height:100vh}
-.app{max-width:460px;margin:0 auto;padding:22px 18px 48px}
+.app{max-width:460px;margin:0 auto;padding:calc(22px + max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px))) 18px calc(48px + max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px)))}
 .num{font-variant-numeric:tabular-nums}
 header{display:flex;align-items:center;gap:10px;margin-bottom:20px}
 header h1{font-size:30px;font-weight:700;line-height:1.05;margin:0;flex:1;letter-spacing:-.6px}
@@ -85,13 +86,6 @@ h3{font-size:14px;font-weight:600;color:var(--mut);margin:28px 6px 10px}
 .photos img{height:130px;border-radius:16px;scroll-snap-align:start;flex:none}
 .memo{margin:14px 6px 0;color:var(--mut)}
 .actions{margin-top:18px}
-details.sim{margin-top:24px;border-radius:22px;padding:4px 16px}
-details.sim summary{min-height:48px;display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;list-style:none}
-details.sim summary::-webkit-details-marker{display:none}
-details.sim summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .2s}
-details.sim[open] summary::after{transform:rotate(225deg)}
-details.sim p{margin:0 0 6px;font-size:14px;color:var(--mut)}
-details.sim .row{margin:8px 0}
 input[type=range]{width:100%;accent-color:var(--ac);height:36px}
 label{display:block;font-weight:700;font-size:14px;margin:20px 6px 8px}
 input[type=text],textarea{width:100%;font:500 16px var(--font);padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
@@ -153,7 +147,7 @@ button:active,.btn:active,.wp:active{transform:scale(.96)!important;filter:brigh
 .wp:active{transform:scale(.98)!important}
 button:disabled{opacity:.7;cursor:progress}
 /* touch ripple from the finger, on the larger controls */
-.hero,.wp,.file,#gShare,.danger,#eUseShared,#sim button,.help{position:relative;overflow:hidden;isolation:isolate}
+.hero,.wp,.file,#gShare,.danger,#eUseShared,.help{position:relative;overflow:hidden;isolation:isolate}
 .rip::after{content:"";position:absolute;left:var(--rx);top:var(--ry);width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:currentColor;opacity:.18;pointer-events:none;z-index:-1;animation:rip .55s var(--e-out) forwards}
 @keyframes rip{to{transform:scale(var(--rs));opacity:0}}
 /* save: busy spinner while averaging GPS */
@@ -174,9 +168,8 @@ button:disabled{opacity:.7;cursor:progress}
 .danger.armed{background:var(--ac);color:var(--on);border-color:transparent;animation:nudge .32s var(--e-out)}
 @keyframes nudge{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .msg:not([hidden]){animation:msg .3s var(--e-out)}@keyframes msg{from{opacity:0;transform:translateY(-4px)}}
-details.sim>*:not(summary){animation:msg .3s var(--e-out)}
 /* ---- elevation pass 2: one radius scale (pill / 20 card / 16 control / 12 chip), clearer direction badges ---- */
-.wp,.welcome,.tool,details.sim,.empty{border-radius:20px}
+.wp,.welcome,.tool,.empty{border-radius:20px}
 .hero{border-radius:20px}.msg{border-radius:16px}
 input[type=text],textarea,pre{border-radius:16px}
 .ic{border-radius:14px}
@@ -216,6 +209,7 @@ header h1 span{color:var(--orange)}
 
 /* saved places: separate dark cards; the nearest one is lit solid orange */
 h3{margin:30px 4px 12px;font-size:20px;font-weight:600;color:var(--ink);letter-spacing:-.3px}
+h3 small[hidden]{display:none}
 h3 small{min-width:30px;height:30px;padding:0 9px;border-radius:99px;background:var(--orange);color:#fff;display:inline-grid;place-items:center;font-size:13px;font-weight:600}
 .list{gap:10px}
 .list .wp{background:var(--s1);border:1px solid var(--line);box-shadow:var(--rim);border-radius:20px;min-height:76px;padding:12px 14px}
@@ -236,7 +230,6 @@ h3 small{min-width:30px;height:30px;padding:0 9px;border-radius:99px;background:
 .list .empty{display:block;text-align:center;padding:28px 20px;color:var(--mut);font-size:14px;background:var(--s1);border:1px solid var(--line)}
 .list .empty b{display:block;color:var(--ink);font-size:16px;font-weight:600;margin-bottom:4px}
 .note{font-size:12px;margin:12px 4px 0}
-details.sim{background:none;border:1px dashed var(--line);box-shadow:none}
 
 /* guide: chips and messages on dark, a dotted ring of light around the arrow */
 .chip{background:var(--s1)}
@@ -281,6 +274,13 @@ details.sim{background:none;border:1px dashed var(--line);box-shadow:none}
 .tk-cut::before,.tk-cut::after{content:"";position:absolute;top:-10px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
 .tk-cut::before{left:-10px}.tk-cut::after{right:-10px}
 #vShare .note{text-align:center;margin-top:16px}
+/* ---- location permission card ---- */
+.loccard{background:var(--ember-top),var(--s1);border:1px solid rgb(232 88 31/.45);box-shadow:var(--rim);border-radius:20px;padding:16px 18px 18px;margin-bottom:14px}
+.loccard b{display:block;font-size:17px;font-weight:600}
+.loccard p{margin:4px 0 14px;font-size:14px;line-height:1.45;color:var(--mut)}
+.loccard .primary{width:100%;min-height:48px}
+.toast{bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px)))}
+.sheet{padding-bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px)))}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -300,6 +300,9 @@ details.sim{background:none;border:1px dashed var(--line);box-shadow:none}
     <button class="primary got" id="gotIt">Got it</button>
     <button class="x" id="welcomeX" aria-label="Close the guide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6L18 18"/></svg></button>
   </div>
+  <div class="loccard" id="locCard" hidden role="alert">
+    <b id="locT"></b><p id="locP"></p><button class="primary" id="locBtn"></button>
+  </div>
   <div class="savep">
     <span class="status" id="gpsPill" role="status"><i></i><span>GPS …</span></span>
     <h2>Save this spot</h2>
@@ -308,7 +311,6 @@ details.sim{background:none;border:1px dashed var(--line);box-shadow:none}
   </div>
   <h3><span>Saved places</span><small id="count"></small></h3>
   <ul class="list" id="list"></ul>
-  <p class="note" id="sampleNote">The first three are sample places so you can try the guide.</p>
 </section>
 
 <section class="view" id="vGuide">
@@ -363,14 +365,6 @@ details.sim{background:none;border:1px dashed var(--line);box-shadow:none}
   <p class="note">Photos and your own icons stay on your phone. The name, built-in icon, note, position and height are shared.</p>
 </section>
 
-<details class="sim glass" id="sim" open>
-  <summary>Test without walking</summary>
-  <p>This browser isn't sharing GPS or direction, so turn and walk here to see the arrow work.</p>
-  <label for="simH" style="margin:4px 0 0">Facing <span id="simHv" class="num">0° N</span></label>
-  <input type="range" id="simH" min="0" max="359" value="0">
-  <div class="row"><button data-walk="10">Walk 10 m</button><button data-walk="50">Walk 50 m</button></div>
-  <div class="row"><button data-up="-3">Down 3 m</button><button data-up="3">Up 3 m</button></div>
-</details>
 </div>
 
 <div class="scrim" id="scrim"></div>
@@ -429,13 +423,8 @@ const UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 
 // ---- state ----
 let pos=null,heading=null,real=false,realHeading=false,cur=null,editing=null,editSrc=null,delArm=false,wasHere=false;
-const start={lat:6.92710,lon:79.86120,alt:12,acc:4};
 const store={load(){try{return JSON.parse(localStorage.getItem('wp.v1'))}catch(e){return null}},save(){try{localStorage.setItem('wp.v1',JSON.stringify(wps))}catch(e){if(e&&(e.name==='QuotaExceededError'||e.code===22))toast('Storage full — remove some photos')}}};
-const off=(p,m,b,up=0)=>({lat:p.lat+m*Math.cos(rad(b))/R*180/Math.PI,lon:p.lon+m*Math.sin(rad(b))/(R*Math.cos(rad(p.lat)))*180/Math.PI,alt:p.alt+up});
-let wps=store.load()||[
- {id:'s1',name:'Car — parking level 2',icon:'car',...off(start,140,62,-6),acc:5,note:'Row C, next to the lift',photos:[],t:Date.now()-864e5},
- {id:'s2',name:'Lookout on the hill',icon:'flag',...off(start,820,315,38),acc:6,note:'',photos:[],t:Date.now()-36e5},
- {id:'s3',name:'Camp spot',icon:'moon',...off(start,2400,190,4),acc:8,note:'Flat ground behind the two palms',photos:[],t:Date.now()-6e5}];
+let wps=store.load()||[];
 
 // ---- views ----
 let listDrawn=false;
@@ -443,7 +432,7 @@ const DEPTH={vList:0,vGuide:1,vEdit:2,vShare:2};
 const show=id=>{const prev=document.querySelector('.view.on')?.id;const dir=prev&&DEPTH[id]<DEPTH[prev]?'back':'fwd';
   document.querySelectorAll('.view').forEach(v=>{const on=v.id===id;v.classList.toggle('on',on);v.classList.remove('fwd','back');if(on&&prev!==id){void v.offsetWidth;v.classList.add(dir)}});scrollTo(0,0);render()};
 // touch ripple: starts where the finger lands, grows to cover the control
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('.wp,.file,#gShare,.danger,#eUseShared,#sim button,.help');if(!b||b.disabled)return;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.wp,.file,#gShare,.danger,#eUseShared,.help');if(!b||b.disabled)return;
   const r=b.getBoundingClientRect();b.style.setProperty('--rx',(e.clientX-r.left)+'px');b.style.setProperty('--ry',(e.clientY-r.top)+'px');b.style.setProperty('--rs',(Math.hypot(r.width,r.height)/8).toFixed(1));
   b.classList.remove('rip');void b.offsetWidth;b.classList.add('rip');clearTimeout(b._rt);b._rt=setTimeout(()=>b.classList.remove('rip'),600)},{passive:true});
 document.addEventListener('touchstart',()=>{},{passive:true}); // lets iPhone show the pressed state
@@ -454,7 +443,8 @@ const elevTxt=dz=>Math.abs(dz)<2?'Same height':`${Math.round(Math.abs(dz))} m ${
 
 function renderList(){
   const L=$('#list');
-  if(!wps.length){L.innerHTML='<li class="empty"><b>No saved places yet</b>Tap Save my location wherever you want to come back to.</li>';$('#sampleNote').hidden=true;return}
+  $('#count').textContent=wps.length;$('#count').hidden=!wps.length;
+  if(!wps.length){L.dataset.k='';L.innerHTML='<li class="empty"><b>No saved places yet</b>Tap Save my location wherever you want to come back to.</li>';return}
   const rows=wps.map(w=>({w,d:pos?dist(pos,w):null})).sort((a,b)=>(a.d??0)-(b.d??0));
   const key=rows.map(r=>r.w.id+r.w.name+(r.w.custom||r.w.icon).length).join();
   if(L.dataset.k!==key){L.dataset.k=key;
@@ -465,8 +455,6 @@ function renderList(){
     b.querySelector('.d span').textContent=d==null?'–':fmtD(d);
     b.querySelector('.mr').style.transform=`rotate(${pos&&heading!=null?bearing(pos,w)-heading:0}deg)`;
     b.querySelector('.d em i').textContent=pos?card(bearing(pos,w)):''}
-  $('#count').textContent=wps.length;
-  $('#sampleNote').hidden=!wps.some(w=>/^s\d$/.test(w.id));
 }
 
 let arrAng=0;
@@ -482,7 +470,7 @@ function renderGuide(){
   $('#abox').classList.toggle('arrived',here);
   arrAng=turn(arrAng,b-h);$('#arrow').style.transform=$('#ring').style.transform=`rotate(${arrAng}deg)`;
   $('#gDist').textContent=here?'You’re here':fmtD(d);
-  $('#gHint').textContent=here?'':heading==null?'Face north to follow the arrow':Math.abs(rel)<15?'Straight ahead':Math.abs(rel)>160?'Turn around':`Turn ${rel<0?'left':'right'} ${Math.round(Math.abs(rel))}°`;
+  $('#gHint').textContent=here?'':heading==null?'No compass reading yet — hold the phone flat':Math.abs(rel)<15?'Straight ahead':Math.abs(rel)>160?'Turn around':`Turn ${rel<0?'left':'right'} ${Math.round(Math.abs(rel))}°`;
   $('#gAcc').textContent=`GPS accuracy ±${Math.round(acc)} m`;
   const e=$('#gElev');
   if(cur.alt!=null&&pos.alt!=null){const dz=cur.alt-pos.alt;e.innerHTML=Math.abs(dz)<2?`${LV} Same height`:`${dz>0?UP:DN} ${Math.round(Math.abs(dz))} m <span>${dz>0?'above you':'below you'}</span>`}
@@ -497,7 +485,7 @@ $('#list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)openGuide(wps.
 
 // ---- saving (averages a few GPS fixes) ----
 $('#saveBtn').onclick=async()=>{
-  if(!pos)return toast('No GPS fix yet');
+  if(!pos){if(loc!=='granted'&&loc!=='waiting')checkLoc(true);return toast(loc==='granted'||loc==='waiting'?'Still finding GPS — try again in a moment':'Allow location to save places')}
   const btn=$('#saveBtn');btn.disabled=true;buzz(10);let fixes=[pos];
   if(real){btn.classList.add('busy');$('#saveLbl').textContent='Getting an accurate fix…';const t0=Date.now();await new Promise(r=>{const iv=setInterval(()=>{fixes.push(pos);if(Date.now()-t0>4000){clearInterval(iv);r()}},500)})}
   let W=0,la=0,lo=0,al=0,aw=0;for(const f of fixes){const w=1/Math.max(1,f.acc)**2;W+=w;la+=f.lat*w;lo+=f.lon*w;if(f.alt!=null){al+=f.alt*w;aw+=w}}
@@ -545,29 +533,73 @@ $('#eUseShared').onclick=()=>{const p=parse($('#eShared').value),m=$('#eSharedMs
   $('#eCoords').textContent=coordsTxt(w);drawEdit();
   m.classList.add('ok');m.textContent=`Location set to “${p.name}”. Tap Done to save.`;$('#eShared').value=''};
 
-// ---- sensors ----
-const pill=()=>{const p=$('#gpsPill');p.className='status'+(real?'':' sim');p.lastChild.textContent=real?`GPS ±${Math.round(pos.acc)} m`:'Test mode';$('#sim').hidden=real&&realHeading};
-function simInit(){if(real)return;pos=pos||{...start};if(!realHeading)heading=+$('#simH').value;pill();render()}
-if('geolocation' in navigator){try{navigator.geolocation.watchPosition(p=>{real=true;pos={lat:p.coords.latitude,lon:p.coords.longitude,alt:p.coords.altitude,acc:p.coords.accuracy};pill();render()},()=>simInit(),{enableHighAccuracy:true,maximumAge:0,timeout:15000})}catch(e){simInit()}}
-setTimeout(simInit,2500);simInit();
+// ---- location: ask for permission, watch the GPS, and say plainly when it can't be used ----
+// In the Android app (Capacitor) the Geolocation plugin uses Android's own permission dialog and fused location;
+// in a browser the standard geolocation API shows the browser's prompt.
+const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+const plugin=n=>NATIVE?(CAP.registerPlugin?CAP.registerPlugin(n):CAP.Plugins[n]):null;
+const Geo=plugin('Geolocation');
+let loc='checking',watchId=null; // checking | prompt | waiting | granted | coarse | denied | off | unsupported
+const LOC={
+  prompt:['Allow location','LineOfSight uses your phone’s GPS to save places and point the arrow back to them. Your location never leaves your phone.','Allow location'],
+  coarse:['Turn on precise location','Your phone is only sharing an approximate location, so the arrow could be off by hundreds of metres. Tap below and choose “Precise”.','Use precise location'],
+  denied:NATIVE?['Location is blocked','Open Settings › Apps › LineOfSight › Permissions › Location, choose “Allow only while using the app” and turn on “Use precise location”. Then come back here.','Try again']
+               :['Location is blocked','Allow location for this site in your browser’s site settings, then tap Try again.','Try again'],
+  off:['Turn on Location','Your phone’s location is switched off. Turn on Location from the quick settings, then tap Try again.','Try again'],
+  unsupported:['No location on this device','This device or browser can’t share its location, so places can’t be saved here.',null]};
+function locUI(){const c=$('#locCard'),t=LOC[loc];c.hidden=!t;
+  if(t){$('#locT').textContent=t[0];$('#locP').textContent=t[1];$('#locBtn').hidden=!t[2];$('#locBtn').textContent=t[2]||''}
+  const pl=$('#gpsPill');pl.className='status'+(pos&&(loc==='granted'||loc==='coarse')?'':' sim');
+  pl.lastChild.textContent=pos&&(loc==='granted'||loc==='coarse')?`GPS ±${Math.round(pos.acc)} m`:loc==='checking'||loc==='waiting'||loc==='granted'?'Finding GPS…':'Location off';
+  render()}
+const onFix=c=>{pos={lat:c.latitude,lon:c.longitude,alt:c.altitude,acc:c.accuracy};real=true;if(loc!=='coarse')loc='granted';locUI()};
+function onErr(e){const m=String((e&&(e.message||e.code))||'');
+  if(e&&e.code===1||/denied|permission/i.test(m))loc='denied';
+  else if(/disabled|not enabled|services|turned off|code.?2|unavailable/i.test(m)||e&&e.code===2)loc=pos?loc:'off';
+  else return;   // a timeout just means no fix yet: keep waiting
+  stopWatch();locUI()}
+function stopWatch(){if(watchId==null)return;try{NATIVE?Geo.clearWatch({id:watchId}):navigator.geolocation.clearWatch(watchId)}catch(_){}watchId=null}
+async function startWatch(){if(watchId!=null)return;const o={enableHighAccuracy:true,timeout:20000,maximumAge:0};
+  if(NATIVE){try{watchId=await Geo.watchPosition(o,(p,err)=>{if(err)onErr(err);else if(p)onFix(p.coords)})}catch(e){watchId=null;onErr(e)}}
+  else watchId=navigator.geolocation.watchPosition(p=>onFix(p.coords),onErr,o)}
+// ask=true shows the system permission dialog if it is still allowed to
+async function checkLoc(ask){
+  if(NATIVE){try{let st=await Geo.checkPermissions();
+      if(ask&&st.location!=='granted')st=await Geo.requestPermissions({permissions:['location','coarseLocation']});
+      loc=st.location==='granted'?'granted':st.coarseLocation==='granted'?'coarse':st.location==='denied'?'denied':'prompt'}
+    catch(e){onErr(e);if(loc==='checking')loc='off';locUI();return}}
+  else if(!('geolocation' in navigator)){loc='unsupported';locUI();return}
+  else{let st='prompt';try{st=(await navigator.permissions.query({name:'geolocation'})).state}catch(_){}
+    loc=st==='granted'?'granted':st==='denied'&&!ask?'denied':ask?'waiting':'prompt'}
+  if(loc==='granted'||loc==='coarse'||loc==='waiting'){stopWatch();startWatch()}
+  locUI()}
+$('#locBtn').onclick=()=>checkLoc(true);
+// coming back from Settings or the quick settings: check again
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&loc!=='granted')checkLoc(false)});
+// first open: the quick guide shows first, and closing it asks for location; otherwise ask straight away
+checkLoc($('#welcome').hidden);
+$('#gotIt').addEventListener('click',()=>checkLoc(true));$('#welcomeX').addEventListener('click',()=>checkLoc(true));
+
+// ---- Android back button: step back a screen instead of closing the app ----
+if(NATIVE){const App=plugin('App');App.addListener('backButton',()=>{
+  if($('#sheet').classList.contains('on'))return openSet(false);
+  const v=document.querySelector('.view.on');if(!v||v.id==='vList')return App.exitApp();
+  v.querySelector('[data-back]').click()})}
+
 let sm=null;
 function onOri(e){let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=360-e.alpha;if(h==null)return;
-  h=(h+(screen.orientation?.angle||0))%360;sm=sm==null?h:(sm+(((h-sm+540)%360)-180)*.25+360)%360;heading=sm;realHeading=true;pill();render()}
+  h=(h+(screen.orientation?.angle||0))%360;sm=sm==null?h:(sm+(((h-sm+540)%360)-180)*.25+360)%360;heading=sm;realHeading=true;render()}
 const listen=()=>{addEventListener('deviceorientationabsolute',onOri);addEventListener('deviceorientation',onOri)};
 if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission!=='function')listen();
 // direction turns on by itself; iPhone only allows asking after a tap, so ask on the first tap anywhere
 if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')
   addEventListener('click',async()=>{try{if(await DeviceOrientationEvent.requestPermission()==='granted')listen()}catch(_){}},{once:true,capture:true});
 
-// test controls
-$('#simH').oninput=e=>{if(realHeading)return;heading=+e.target.value;$('#simHv').textContent=heading+'° '+card(heading);render()};
-$('#sim').onclick=e=>{if(real)return;const w=e.target.closest('[data-walk]'),u=e.target.closest('[data-up]');
-  if(w){const n=off(pos,+w.dataset.walk,heading??0);pos={...pos,lat:n.lat,lon:n.lon}}if(u)pos={...pos,alt:pos.alt+ +u.dataset.up};render()};
 }
 </script>
 <script>
 // offline support: cache the app the first time it opens (needs https or localhost)
-if('serviceWorker' in navigator&&/^https:|^http:\/\/localhost/.test(location.href))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())&&'serviceWorker' in navigator&&/^https:|^http:\/\/localhost/.test(location.href))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>

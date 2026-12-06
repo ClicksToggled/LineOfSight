@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LineOfSight arrow, orange on the dark tile. Viewport 108 = adaptive icon canvas; the arrow stays inside the safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="54" android:translateY="55" android:scaleX="0.6" android:scaleY="0.6">
+        <group android:translateX="-57" android:translateY="-52">
+            <path android:fillColor="#E8581F" android:pathData="M26 24C25 16 31 13 37 17L84 50C89 54 87 61 81 62L63 64C60 64 57 66 55 69L42 85C37 91 30 89 30 82Z"/>
+        </group>
+    </group>
+</vector>

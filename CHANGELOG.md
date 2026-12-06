@@ -3,7 +3,7 @@
 All notable changes to LineOfSight are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
 ## [0.1.0] - 2026-12-06
-First public version, as a web app.
+First public version: a web app, and an Android test build (APK).
 
 ### Added
 - Save your current position with a 4-second averaged GPS fix.
@@ -16,4 +16,7 @@ First public version, as a web app.
 - Offline support through a service worker, and an install manifest.
 - Dark "ember" theme: near-black surfaces with one orange accent.
 - First-run guide for new users, which you can reopen from Settings.
-- Test mode for desktops with no GPS or compass.
+- Android app (APK) built with Capacitor: asks for precise location the first time, works with no internet permission, and the back button steps back a screen.
+- Location card on the home screen that explains what to do when location is not allowed yet, only approximate, blocked or switched off.
+- DM Sans is bundled with the app, so nothing is downloaded from Google Fonts.
+- Layout keeps clear of the status bar and gesture bar on phones with edge-to-edge screens.

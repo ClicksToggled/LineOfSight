@@ -1,0 +1,17 @@
+{
+  "appId": "io.github.clickstoggled.lineofsight",
+  "appName": "LineOfSight",
+  "webDir": "www",
+  "backgroundColor": "#0D0D0E",
+  "android": {
+    "backgroundColor": "#0D0D0E",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    }
+  }
+}
