@@ -91,14 +91,16 @@ It installs like an app and works offline after the first open.
 ## Project layout
 
 ```
-index.html              the whole app: markup, styles and logic in one file
+index.html              the app's markup
+app.css                 styles
+app.js                  logic: GPS, compass, saved places
 manifest.webmanifest    install details (name, icons, colours)
 sw.js                   service worker that keeps the app working offline
 icons/                  app icon (SVG source and PNG sizes)
 docs/screenshots/       images used in this README
 docs/share-format.md    the text format used to share places
 fonts/                  DM Sans, bundled so the app needs no connection
-android/                Android project (Capacitor) that wraps index.html into the APK
+android/                Android project (Capacitor) that wraps the web app into the APK
 capacitor.config.json   app id, name and colours for the Android build
 scripts/copy-web.mjs    copies the web files into www/ for the Android build
 ```

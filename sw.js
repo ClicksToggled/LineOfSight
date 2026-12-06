@@ -1,8 +1,8 @@
 // LineOfSight service worker: keeps the app working with no connection.
 // The app and its bundled DM Sans font are cached on install.
 // Bump VERSION whenever a file in SHELL changes so phones pick up the new copy.
-const VERSION = 'los-v5';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'fonts/dm-sans-latin.woff2', 'fonts/dm-sans-latin-ext.woff2'];
+const VERSION = 'los-v6';
+const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'fonts/dm-sans-latin.woff2', 'fonts/dm-sans-latin-ext.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
