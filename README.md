@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://clickstoggled.github.io/LineOfSight/"><b>Open the web app</b></a> ·
-  <a href="../../releases/latest">Download the Android APK</a> ·
+  <a href="../../releases">Download the Android APK</a> ·
   <a href="#how-it-works">How it works</a>
 </p>
 
@@ -57,7 +57,7 @@ Under the hood: distance uses the haversine formula, direction comes from the in
 ## Install
 
 ### Android (APK)
-1. Download the latest `LineOfSight-x.y.z.apk` from [Releases](../../releases/latest) on your phone.
+1. Download the latest `LineOfSight-x.y.z.apk` from [Releases](../../releases) on your phone.
 2. Open it. If Android says installs from this source aren't allowed, tap **Settings**, turn on **Allow from this source**, and go back.
 3. Tap **Install**. Play Protect may warn that it doesn't recognise the developer, because the app isn't on the Play Store. Tap **More details › Install anyway**.
 4. Open LineOfSight, read the short guide and tap **Got it**. Android asks for location: choose **Precise** and **While using the app**.
