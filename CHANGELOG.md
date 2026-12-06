@@ -2,6 +2,16 @@
 
 All notable changes to LineOfSight are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.2.1] - 2026-12-06
+
+### Fixed
+- The distance kept changing while the phone sat still. Phone GPS wanders by a few metres even when nothing moves, and the live position followed it. The app now uses the motion sensor: while the phone is still, the position settles and then holds, and it follows you again as soon as you move.
+- Right after saving, the guide could open a few metres "away" from the spot you'd just saved. It now starts at the saved spot.
+- The distance no longer flicks between neighbouring numbers; it changes only when you've moved a metre or more.
+
+### Changed
+- Saving takes 5–10 seconds instead of 12–30.
+
 ## [0.2.0] - 2026-12-06
 
 ### Changed
