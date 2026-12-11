@@ -30,6 +30,8 @@
 Park the car, pitch the tent, drop a pin at the meeting point. Later, LineOfSight points you straight back to it.
 You won't see a map or a route, just an arrow that turns as you turn, how far away the place is, and whether it's above or below you.
 
+The app's mascot is **Pip**: the guide arrow, pointing up, with eyes. Pip is the app icon, keeps you company on an empty list, searches while a place is being saved, looks sleepy when location is off, and smiles when you arrive.
+
 - **Precise save:** averages a fresh GPS fix every second for 5–10 seconds and drops stray readings, so the point is as accurate as your phone allows.
 - **Arrow guide:** a plain arrow points at the place, turning as you turn. A ring of dots lights up on the side you need to walk.
 - **Distance and height:** shows metres or kilometres to go, and how far above or below you the place is.

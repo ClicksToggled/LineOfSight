@@ -2,6 +2,14 @@
 
 All notable changes to LineOfSight are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.3.0] - 2026-12-11
+
+### Added
+- **Pip, the app's mascot:** the guide arrow pointing up, with eyes. Pip shows on an empty Saved places list, searches next to "Hold still" while a place is being saved, looks sleepy or curious on the location card, and smiles in place of the arrow when you arrive.
+
+### Changed
+- New app icon: Pip on an orange tile, on Android (including the themed single-colour icon and the launch screen) and for the web app.
+
 ## [0.2.1] - 2026-12-06
 
 ### Fixed

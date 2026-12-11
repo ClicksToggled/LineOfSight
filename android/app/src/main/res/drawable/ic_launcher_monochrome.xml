@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pip for Android themed icons: one shape with the eyes cut out. Viewport 108 = adaptive icon canvas; Pip stays inside the 66 dp safe zone. Generated from one drawing (see Pip in docs). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="54" android:translateY="54" android:scaleX="0.7" android:scaleY="0.7">
+        <group android:translateX="-50" android:translateY="-52">
+            <group android:translateX="50" android:translateY="54" android:scaleX="0.86" android:scaleY="0.86" android:rotation="33.4">
+                <group android:translateX="-45.6" android:translateY="-47.2">
+                    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M26 24C25 16 31 13 37 17L84 50C89 54 87 61 81 62L63 64C60 64 57 66 55 69L42 85C37 91 30 89 30 82ZM36.375,60.247A5.581,8.372 -33.4 1,0 45.694,54.102A5.581,8.372 -33.4 1,0 36.375,60.247ZM51.907,50.005A5.581,8.372 -33.4 1,0 61.226,43.861A5.581,8.372 -33.4 1,0 51.907,50.005Z"/>
+
+                </group>
+            </group>
+        </group>
+    </group>
+</vector>

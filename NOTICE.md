@@ -14,5 +14,5 @@ It is licensed under the SIL Open Font License, Version 1.1, included as `fonts/
 ## Capacitor
 The Android app is built with Capacitor and its App and Geolocation plugins by Ionic, licensed under the MIT License: https://github.com/ionic-team/capacitor
 
-## App icon and arrow
-The rounded arrow used for the app icon and the guide arrow is original to this project and is covered by this project's license.
+## App icon, Pip and the arrow
+The rounded guide arrow and Pip, the mascot built from it (used for the app icon), are original to this project and are covered by this project's license.

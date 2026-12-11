@@ -9,7 +9,16 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearT
   document.getElementById('ring').innerHTML=h}
 // ---- app icon: the user's arrow in cream on a solid coral rounded tile ----
 const ARROW='M26 24C25 16 31 13 37 17L84 50C89 54 87 61 81 62L63 64C60 64 57 66 55 69L42 85C37 91 30 89 30 82Z';
-const appIcon=()=>`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="23" fill="#18181A"/><g transform="translate(50 51) scale(.8) translate(-57 -52)"><path d="${ARROW}" fill="#E8581F"/></g></svg>`;
+// Pip, the mascot: the guide arrow pointing up, with eyes. The app icon is Pip on an orange tile;
+// inside the app Pip appears bare (no tile) when there's nothing else to look at.
+const PIP_EYES={idle:'<ellipse cx="42" cy="59" rx="4.8" ry="7.2"/><ellipse cx="58" cy="59" rx="4.8" ry="7.2"/>',
+  look:'<ellipse cx="45.5" cy="58" rx="4.4" ry="7"/><ellipse cx="61" cy="58" rx="4.4" ry="7"/>',
+  search:'<ellipse cx="40" cy="55" rx="4.4" ry="6.6"/><ellipse cx="55.5" cy="55" rx="4.4" ry="6.6"/>',
+  happy:'<path d="M37 61Q42 53 47 61M53 61Q58 53 63 61" fill="none" stroke-width="3.6" stroke-linecap="round"/>',
+  sleep:'<path d="M37 60H47M53 60H63" fill="none" stroke-width="3.6" stroke-linecap="round"/>'};
+const pipBody=c=>`<g transform="translate(50 54) scale(.86) rotate(33.4) translate(-45.6 -47.2)"><path d="${ARROW}" fill="${c}"/></g>`;
+const pipSvg=(mood='idle')=>`<svg class="pip-svg" viewBox="18 14 64 64" aria-hidden="true">${pipBody('var(--ac)')}<g fill="var(--bg)" stroke="var(--bg)">${PIP_EYES[mood]}</g></svg>`;
+const appIcon=()=>`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="24" fill="#E8581F"/>${pipBody('#0D0D0E')}<g fill="#fff">${PIP_EYES.idle}</g></svg>`;
 (function setIcons(){
   const url='data:image/svg+xml,'+encodeURIComponent(appIcon());
   const link=(rel,href,type)=>{let l=document.querySelector(`link[rel="${rel}"]`);if(!l){l=document.createElement('link');l.rel=rel;document.head.appendChild(l)}if(type)l.type=type;l.href=href};
@@ -66,7 +75,7 @@ function renderList(){
   const L=$('#list');
   $('#count').textContent=wps.length;$('#count').hidden=!wps.length;
   // the list redraws on every GPS and compass update: only rebuild it when its contents change, or the fade-in replays and it flickers
-  if(!wps.length){if(L.dataset.k!=='empty'){L.dataset.k='empty';L.innerHTML='<li class="empty"><b>No saved places yet</b>Tap Save my location wherever you want to come back to.</li>';
+  if(!wps.length){if(L.dataset.k!=='empty'){L.dataset.k='empty';L.innerHTML='<li class="empty">'+pipSvg('idle')+'<b>No saved places yet</b>Tap Save my location wherever you want to come back to.</li>';
       if(listDrawn)L.firstChild.style.animation='none';listDrawn=true}return}
   const rows=wps.map(w=>({w,d:pos?dist(pos,w):null})).sort((a,b)=>(a.d??0)-(b.d??0));
   const key=rows.map(r=>r.w.id+r.w.name+(r.w.custom||r.w.icon).length).join();
@@ -90,6 +99,7 @@ function renderGuide(){
   const here=d<=Math.max(6,acc);
   if(here&&!wasHere&&navigator.vibrate)try{navigator.vibrate([80,60,80])}catch(_){}
   wasHere=here;
+  if(here&&!$('#pipWin'))$('#abox').insertAdjacentHTML('beforeend','<div class="pipwin" id="pipWin">'+pipSvg('happy')+'</div>');
   $('#abox').classList.toggle('arrived',here);
   arrAng=turn(arrAng,b-h);$('#arrow').style.transform=$('#ring').style.transform=`rotate(${arrAng}deg)`;
   // only change the number when the distance has really changed by a metre or more
@@ -112,6 +122,7 @@ $('#list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)openGuide(wps.
 // Phone GPS errors drift slowly, so a few seconds of fixes are mostly the same error repeated: averaging over
 // a little longer (5–10 s) and dropping stray fixes helps. Tap the button again to save straight away.
 let saving=null;
+function saveMode(on){$('.savep').classList.toggle('saving',on);$('#saveH').textContent=on?'Hold still':'Save this spot';if(on&&!$('#savePip').firstChild)$('#savePip').innerHTML=pipSvg('search')}
 function estimate(fixes){
   if(!fixes.length)return null;
   const fit=fs=>{let W=0,la=0,lo=0,al=0,aw=0;for(const f of fs){const w=1/Math.max(1,f.acc)**2;W+=w;la+=f.lat*w;lo+=f.lon*w;if(f.alt!=null){al+=f.alt*w;aw+=w}}
@@ -126,7 +137,7 @@ function estimate(fixes){
   c.acc=Math.max(1.5,spread,medAcc/Math.sqrt(Math.min(fs.length,1+span/10)));c.n=fs.length;
   c.P=Math.max(1,1/fs.reduce((a,f)=>a+1/Math.max(1,f.acc)**2,0));c.t=fs[fs.length-1].t;return c}
 function finishSave(){if(!saving)return;const sv=saving;saving=null;clearInterval(sv.iv);
-  const btn=$('#saveBtn');btn.classList.remove('busy');$('#saveLbl').textContent='Save my location';$('#saveSub').textContent='Mark where you are now. The arrow brings you back, even offline.';
+  const btn=$('#saveBtn');btn.classList.remove('busy');saveMode(false);$('#saveLbl').textContent='Save my location';$('#saveSub').textContent='Mark where you are now. The arrow brings you back, even offline.';
   const fresh=fixLog.filter(f=>f.t>=sv.t0-1500),e=estimate(fresh.length?fresh:fixLog.slice(-1))||{...pos};
   // the live position starts from the saved spot, so the guide opens at 0 m instead of a few metres off and wandering
   // (locked: the phone hasn't moved since, so this is where it is until it moves)
@@ -136,14 +147,14 @@ $('#saveBtn').onclick=()=>{
   if(saving)return finishSave();   // second tap: save now with what we have
   if(!pos){if(loc!=='granted'&&loc!=='waiting')checkLoc(true);return toast(loc==='granted'||loc==='waiting'?'Still finding GPS — try again in a moment':'Allow location to save places')}
   if(!real)return finishSave();
-  buzz(10);$('#saveBtn').classList.add('busy');$('#saveSub').textContent='Averaging GPS for a sharper fix. Tap the button to save now.';
+  buzz(10);$('#saveBtn').classList.add('busy');saveMode(true);$('#saveSub').textContent='Averaging GPS for a sharper fix. Tap the button to save now.';
   const sv=saving={t0:Date.now(),tick(){if(saving!==sv)return;const el=(Date.now()-sv.t0)/1000,fr=fixLog.filter(f=>f.t>=sv.t0-1500),e=estimate(fr);
       $('#saveLbl').textContent=e?`Hold still · ±${e.acc<10?e.acc.toFixed(1):Math.round(e.acc)} m`:'Hold still…';
       // done once settled (at least 5 s and 4 fixes, error ≤ 5 m), and always by 10 s with whatever we have
       if((e&&el>=5&&e.n>=4&&e.acc<=5)||el>=10)finishSave()}};
   sv.iv=setInterval(()=>sv.tick(),500);sv.tick()};
 // leaving the home screen or the app mid-save cancels it
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&saving){clearInterval(saving.iv);saving=null;$('#saveBtn').classList.remove('busy');$('#saveLbl').textContent='Save my location';$('#saveSub').textContent='Mark where you are now. The arrow brings you back, even offline.'}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&saving){clearInterval(saving.iv);saving=null;$('#saveBtn').classList.remove('busy');saveMode(false);$('#saveLbl').textContent='Save my location';$('#saveSub').textContent='Mark where you are now. The arrow brings you back, even offline.'}});
 
 // ---- edit ----
 const coordsTxt=w=>`${w.lat.toFixed(6)}, ${w.lon.toFixed(6)}${w.alt!=null?' · '+Math.round(w.alt)+' m high':''} · ±${Math.round(w.acc)} m`;
@@ -200,6 +211,7 @@ const LOC={
   off:['Turn on Location','Your phone’s location is switched off. Turn on Location from the quick settings, then tap Try again.','Try again'],
   unsupported:['No location on this device','This device or browser can’t share its location, so places can’t be saved here.',null]};
 function locUI(){const c=$('#locCard'),t=LOC[loc];c.hidden=!t;
+  if(t){const m=loc==='prompt'?'idle':loc==='coarse'?'look':'sleep';if($('#locPip').dataset.m!==m){$('#locPip').dataset.m=m;$('#locPip').innerHTML=pipSvg(m)}}
   if(t){$('#locT').textContent=t[0];$('#locP').textContent=t[1];$('#locBtn').hidden=!t[2];$('#locBtn').textContent=t[2]||''}
   const pl=$('#gpsPill');pl.className='status'+(pos&&(loc==='granted'||loc==='coarse')?'':' sim');
   pl.lastChild.textContent=pos&&(loc==='granted'||loc==='coarse')?`GPS ±${Math.round(pos.acc)} m`:loc==='checking'||loc==='waiting'||loc==='granted'?'Finding GPS…':'Location off';

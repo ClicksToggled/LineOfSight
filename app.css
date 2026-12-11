@@ -214,6 +214,7 @@ h3 small{min-width:30px;height:30px;padding:0 9px;border-radius:99px;background:
 .wp .d{font-size:16px;font-weight:600}
 .chev{width:16px;height:16px;opacity:.6}
 .list .empty{display:block;text-align:center;padding:28px 20px;color:var(--mut);font-size:14px;background:var(--s1);border:1px solid var(--line)}
+.list .empty .pip-svg{display:block;width:72px;height:72px;margin:0 auto 10px}
 .list .empty b{display:block;color:var(--ink);font-size:16px;font-weight:600;margin-bottom:4px}
 .note{font-size:12px;margin:12px 4px 0}
 
@@ -262,9 +263,14 @@ h3 small{min-width:30px;height:30px;padding:0 9px;border-radius:99px;background:
 #vShare .note{text-align:center;margin-top:16px}
 /* ---- location permission card ---- */
 .loccard{background:var(--ember-top),var(--s1);border:1px solid rgb(232 88 31/.45);box-shadow:var(--rim);border-radius:20px;padding:16px 18px 18px;margin-bottom:14px}
+.loccard .pip{float:right;width:56px;height:56px;margin:-2px -2px 6px 12px}.loccard .pip-svg{width:100%;height:100%}
 .loccard b{display:block;font-size:17px;font-weight:600}
 .loccard p{margin:4px 0 14px;font-size:14px;line-height:1.45;color:var(--mut)}
 .loccard .primary{width:100%;min-height:48px}
 .toast{bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px)))}
 .sheet{padding-bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px)))}
+.savep h2{display:flex;align-items:center;gap:12px}
+.savep .pip{display:none;width:44px;height:44px;flex:none}.savep.saving .pip{display:block}.savep .pip-svg{width:100%;height:100%}
+.pipwin{position:absolute;inset:22%;opacity:0;transform:scale(.85);transition:opacity .3s,transform .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.pipwin .pip-svg{width:100%;height:100%}.arrived .pipwin{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
