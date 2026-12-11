@@ -17,7 +17,8 @@ const PIP_EYES={idle:'<ellipse cx="42" cy="59" rx="4.8" ry="7.2"/><ellipse cx="5
   happy:'<path d="M37 61Q42 53 47 61M53 61Q58 53 63 61" fill="none" stroke-width="3.6" stroke-linecap="round"/>',
   sleep:'<path d="M37 60H47M53 60H63" fill="none" stroke-width="3.6" stroke-linecap="round"/>'};
 const pipBody=c=>`<g transform="translate(50 54) scale(.86) rotate(33.4) translate(-45.6 -47.2)"><path d="${ARROW}" fill="${c}"/></g>`;
-const pipSvg=(mood='idle')=>`<svg class="pip-svg" viewBox="18 14 64 64" aria-hidden="true">${pipBody('var(--ac)')}<g fill="var(--bg)" stroke="var(--bg)">${PIP_EYES[mood]}</g></svg>`;
+// the frame fits Pip's real outline (x 21–77, y 24–82) with room to spare, so no part of Pip is ever cut off
+const pipSvg=(mood='idle')=>`<svg class="pip-svg" viewBox="16.5 20.5 65 65" aria-hidden="true">${pipBody('var(--ac)')}<g fill="var(--bg)" stroke="var(--bg)">${PIP_EYES[mood]}</g></svg>`;
 const appIcon=()=>`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="24" fill="#E8581F"/>${pipBody('#0D0D0E')}<g fill="#fff">${PIP_EYES.idle}</g></svg>`;
 (function setIcons(){
   const url='data:image/svg+xml,'+encodeURIComponent(appIcon());

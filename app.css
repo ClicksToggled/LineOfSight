@@ -214,6 +214,7 @@ h3 small{min-width:30px;height:30px;padding:0 9px;border-radius:99px;background:
 .wp .d{font-size:16px;font-weight:600}
 .chev{width:16px;height:16px;opacity:.6}
 .list .empty{display:block;text-align:center;padding:28px 20px;color:var(--mut);font-size:14px;background:var(--s1);border:1px solid var(--line)}
+.pip-svg{overflow:visible}
 .list .empty .pip-svg{display:block;width:72px;height:72px;margin:0 auto 10px}
 .list .empty b{display:block;color:var(--ink);font-size:16px;font-weight:600;margin-bottom:4px}
 .note{font-size:12px;margin:12px 4px 0}

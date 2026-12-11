@@ -2,6 +2,11 @@
 
 All notable changes to LineOfSight are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.3.2-beta.1] - 2026-12-11 (beta)
+
+### Fixed
+- Pip was cut off at the bottom wherever it appeared in the app (next to "Hold still", on the location card, on the empty list and on arrival). Pip's frame now fits the whole drawing.
+
 ## [0.3.1] - 2026-12-11
 
 ### Fixed
