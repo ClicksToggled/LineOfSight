@@ -2,6 +2,21 @@
 
 All notable changes to LineOfSight are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.4.0-beta.1] - 2026-12-11 (beta)
+
+### Changed
+- **New look:** pure black (AMOLED) background with a red, crimson and yellow palette, and a new app icon (black Pip with yellow eyes on red).
+- **Home screen:** a greeting, a red "Your position" card showing how precise a save would be, quick actions (Nearest, Last saved, Add shared, Settings), simpler saved-place rows, and a bottom tab bar (Home, Guide, Settings).
+- **Saving is instant:** the place saves straight away, with **Undo** and **Add details** at the bottom. Naming and photos are optional.
+- Smoother motion: every tap shows a press, cards fold away and slide in, and the distance rolls to each new value.
+
+### Added
+- **Swipe a saved place:** right to start guiding, left to delete (with Undo).
+- **Vibration guidance:** a double tick when you face the place, then ticks that speed up as you get closer.
+- **Screen stays on** while the guide is showing. Both can be switched off in Settings.
+- **On the guide screen:** a closer/farther hint, a rough walking time, and a chart of your distance over the last 2 minutes.
+- **Last few metres:** when you arrive, the place's photo and note fill the screen.
+
 ## [0.3.2-beta.1] - 2026-12-11 (beta)
 
 ### Fixed

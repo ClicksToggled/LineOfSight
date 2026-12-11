@@ -1,6 +1,6 @@
 {
   "name": "lineofsight",
-  "version": "0.3.2-beta.1",
+  "version": "0.4.0-beta.1",
   "private": true,
   "description": "Save the exact spot you're standing on and follow one arrow back to it.",
   "license": "MIT",
