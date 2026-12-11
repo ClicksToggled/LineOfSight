@@ -223,7 +223,7 @@ function quick(q){
   if(!wps.length)return toast('Save a place first');
   openGuide(q==='last'?wps.reduce((a,b)=>a.t>=b.t?a:b):q==='guide'&&cur&&wps.includes(cur)?cur:nearest())}
 document.querySelector('.qa').onclick=e=>{const b=e.target.closest('[data-q]');if(b)quick(b.dataset.q)};
-$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;t==='home'?show('vList'):quick(t==='set'?'set':'guide')};
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;t==='home'?show('vList'):quick('guide')};
 {const hr=new Date().getHours();$('#hello').textContent=hr>=5&&hr<12?'Good morning':hr>=12&&hr<18?'Good afternoon':'Good evening';$('#ava').innerHTML=pipSvg('idle')}
 
 // ---- saving: averages fresh GPS fixes until the position settles ----
