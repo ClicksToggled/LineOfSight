@@ -428,3 +428,21 @@ label.sw input:focus-visible{outline:3px solid var(--orange-hi);outline-offset:2
 .savep .smeta{max-width:60%}
 .spark{top:46px;width:32%;height:34px}
 .savep .smeta{max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---- v4.1: steadier card, even spacing (8-pt rhythm), centred quick actions ---- */
+header{align-items:center;gap:12px;margin-bottom:20px}
+.hi{display:flex;flex-direction:column;justify-content:center;min-height:46px}
+.savep{padding:20px}
+.savep #saveH{padding-right:130px}
+.sbig{display:flex;align-items:baseline;gap:0;margin-top:8px;font-size:44px;letter-spacing:-1.2px}
+.sbig .pm{font-weight:500;color:rgb(255 255 255/.78);margin-right:.14em}
+.sbig .u{font-size:.5em;font-weight:500;letter-spacing:0;margin-left:.18em;color:rgb(255 255 255/.85)}
+.smeta{margin-top:6px}
+.savep .hero{margin-top:20px}
+.spark{top:56px}
+.qa{gap:10px;margin-top:16px}
+.qa button{justify-content:center;align-items:center;text-align:center;gap:8px;padding:12px 4px;min-height:84px;height:84px;line-height:1.2}
+.qa button svg{flex:none;display:block;margin:0 auto}
+.qa button span{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+h3{margin:32px 4px 8px;align-items:center}
+.swhint{margin:0 4px 8px}

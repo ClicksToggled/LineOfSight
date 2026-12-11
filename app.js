@@ -99,11 +99,19 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>b.closest('#vE
 const ago=t=>{const m=(Date.now()-t)/6e4;return m<1?'just now':m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':m<2880?'yesterday':Math.round(m/1440)+' days ago'};
 const elevTxt=dz=>Math.abs(dz)<2?'Same height':`${Math.round(Math.abs(dz))} m ${dz>0?'above':'below'} you`;
 
+// GPS accuracy as shown to people: whole metres, the middle value of the last 8 s, and it only changes when it
+// has really moved by a metre (and not more than once every 4 s), so it doesn't flicker while you sit still
+let accShown=null,accT=0;
+function steadyAcc(){if(!pos)return accShown=null;const now=Date.now(),a=fixLog.filter(f=>now-f.t<8000).map(f=>f.acc).sort((x,y)=>x-y);
+  const v=Math.max(1,Math.round(a.length?a[a.length>>1]:pos.acc));
+  if(accShown==null||(Math.abs(v-accShown)>=1&&now-accT>=4000)){accShown=v;accT=now}return accShown}
+const sigWord=a=>a<=5?'Strong signal':a<=12?'Good signal':'Weak signal';
 function drawCard(){
   const n=wps.length;$('#helloSub').textContent=n?`${n} place${n>1?'s':''} saved`:'Save your first spot';
   if(saving)return;
-  $('#saveBig').textContent=pos?`±${pos.acc<10?pos.acc.toFixed(1):Math.round(pos.acc)} m`:'–';
-  $('#saveMeta').textContent=pos?'GPS accuracy'+(pos.alt!=null?` · height ${Math.round(pos.alt)} m`:''):loc==='denied'||loc==='off'?'Location is off':'Waiting for GPS';
+  const a=steadyAcc();$('#saveBig').innerHTML=a==null?'–':`<span class="pm">±</span>${a}<span class="u">m</span>`;
+  if(pos&&(loc==='granted'||loc==='coarse'))$('#gpsPill').lastChild.textContent=sigWord(a);
+  $('#saveMeta').textContent=pos?'How precise a save would be'+(pos.alt!=null?` · height ${Math.round(pos.alt)} m`:''):loc==='denied'||loc==='off'?'Location is off':'Waiting for GPS';
   // the line on the card: GPS quality over the last minute (higher is sharper)
   const now=Date.now(),f=fixLog.filter(x=>now-x.t<60000);
   if(f.length>2){const t0=f[0].t,span=Math.max(1,now-t0),sm=f.map((x,i)=>{const w=f.slice(Math.max(0,i-3),i+4);return w.reduce((a,y)=>a+y.acc,0)/w.length});
@@ -321,7 +329,7 @@ function locUI(){const c=$('#locCard'),t=LOC[loc];if(!t)foldAway(c);else if(c.hi
   if(t){const m=loc==='prompt'?'idle':loc==='coarse'?'look':'sleep';if($('#locPip').dataset.m!==m){$('#locPip').dataset.m=m;$('#locPip').innerHTML=pipSvg(m)}}
   if(t){$('#locT').textContent=t[0];$('#locP').textContent=t[1];$('#locBtn').hidden=!t[2];$('#locBtn').textContent=t[2]||''}
   const pl=$('#gpsPill');pl.className='status'+(pos&&(loc==='granted'||loc==='coarse')?'':' sim');
-  pl.lastChild.textContent=pos&&(loc==='granted'||loc==='coarse')?`GPS ±${Math.round(pos.acc)} m`:loc==='checking'||loc==='waiting'||loc==='granted'?'Finding GPS…':'Location off';
+  pl.lastChild.textContent=pos&&(loc==='granted'||loc==='coarse')?sigWord(steadyAcc()):loc==='checking'||loc==='waiting'||loc==='granted'?'Finding GPS…':'Location off';
   render()}
 // Every raw fix is kept for a minute (saving averages them), and the live position is a smoothed estimate:
 // a small Kalman filter in local metres that trusts each fix by its reported accuracy.
