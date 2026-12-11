@@ -19,14 +19,14 @@ const PIP_EYES={idle:'<ellipse cx="42" cy="59" rx="4.8" ry="7.2"/><ellipse cx="5
 const pipBody=c=>`<g transform="translate(50 54) scale(.86) rotate(33.4) translate(-45.6 -47.2)"><path d="${ARROW}" fill="${c}"/></g>`;
 // the frame fits Pip's real outline (x 21–77, y 24–82) with room to spare, so no part of Pip is ever cut off
 const pipSvg=(mood='idle')=>`<svg class="pip-svg" viewBox="16.5 20.5 65 65" aria-hidden="true">${pipBody('var(--ac)')}<g fill="var(--bg)" stroke="var(--bg)">${PIP_EYES[mood]}</g></svg>`;
-const appIcon=()=>`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="24" fill="#E8581F"/>${pipBody('#0D0D0E')}<g fill="#fff">${PIP_EYES.idle}</g></svg>`;
+const appIcon=()=>`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="24" fill="#BC3345"/>${pipBody("#201E1F")}<g fill="#FEE17D">${PIP_EYES.idle}</g></svg>`;
 (function setIcons(){
   const url='data:image/svg+xml,'+encodeURIComponent(appIcon());
   const link=(rel,href,type)=>{let l=document.querySelector(`link[rel="${rel}"]`);if(!l){l=document.createElement('link');l.rel=rel;document.head.appendChild(l)}if(type)l.type=type;l.href=href};
   link('icon',url,'image/svg+xml');
   // home-screen icon (iPhone/Android "Add to Home Screen") needs a PNG: draw the SVG at 180px
   const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=180;c.getContext('2d').drawImage(img,0,0,180,180);link('apple-touch-icon',c.toDataURL('image/png'))}catch(_){}};img.src=url;
-  const m=document.querySelector('meta[name=theme-color]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'theme-color'}));m.content='#0D0D0E'})();
+  const m=document.querySelector('meta[name=theme-color]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'theme-color'}));m.content='#201E1F'})();
 const openSet=o=>{$('#sheet').classList.toggle('on',o);$('#scrim').classList.toggle('on',o);$('#sheet').setAttribute('aria-hidden',!o);if(o)$('#setClose').focus();else $('#gearBtn').focus()};
 $('#gearBtn').onclick=()=>openSet(true);$('#setClose').onclick=$('#scrim').onclick=()=>openSet(false);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('on'))openSet(false)});

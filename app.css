@@ -2,16 +2,16 @@
 @font-face{font-family:"DM Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/dm-sans-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"DM Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/dm-sans-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 /* VOICE: calm and plain, a tool you trust when you're a bit lost.
-   COLOUR: "ember": near-black surfaces and one orange. Cards are lit by a faint orange glow
-   from one corner, like coals; the orange itself is kept for actions and the arrow. DM Sans only.
+   COLOUR: warm near-black (#201E1F), one red (#BC3345) for actions, the arrow and Pip, crimson (#990134)
+   for the corner glow on cards, and yellow (#FEE17D) only for small highlights. DM Sans only.
    LAYOUT: phone-width column; list → guide → edit; settings as a bottom sheet. */
-:root{color-scheme:dark;--bg:#0D0D0E;--s1:#18181A;--s2:#232326;--orange:#E8581F;--orange-hi:#FF7B42;
-  --base:var(--bg);--ac:var(--orange);--on:#fff;--ink:#F4F1EE;--mut:#98928D;
-  --card:var(--s1);--soft:rgb(232 88 31/.14);--line:rgb(255 255 255/.07);
-  --ok:var(--orange-hi);--okbg:rgb(232 88 31/.14);
-  /* the ember light: a warm corner glow on a dark card, plus a hairline of light on the top edge */
-  --ember:radial-gradient(120% 110% at 100% 100%,rgb(232 88 31/.34),rgb(232 88 31/0) 58%);
-  --ember-top:radial-gradient(90% 80% at 50% 0%,rgb(232 88 31/.30),rgb(232 88 31/0) 70%);
+:root{color-scheme:dark;--bg:#201E1F;--s1:#2B2829;--s2:#363233;--orange:#BC3345;--orange-hi:#FEE17D;--crimson:#990134;
+  --base:var(--bg);--ac:var(--orange);--on:#fff;--ink:#FBF4E8;--mut:#ABA19C;
+  --card:var(--s1);--soft:rgb(153 1 52/.22);--line:rgb(255 255 255/.08);
+  --ok:var(--orange-hi);--okbg:rgb(254 225 125/.12);
+  /* the ember light: a crimson corner glow on a dark card, plus a hairline of light on the top edge */
+  --ember:radial-gradient(120% 110% at 100% 100%,rgb(153 1 52/.42),rgb(153 1 52/0) 58%);
+  --ember-top:radial-gradient(90% 80% at 50% 0%,rgb(153 1 52/.38),rgb(153 1 52/0) 70%);
   --rim:inset 0 1px 0 rgb(255 255 255/.07)}
 :root{--font:"DM Sans",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -240,7 +240,7 @@ h3 small{min-width:30px;height:30px;padding:0 9px;border-radius:99px;background:
 .group label:not(.file){margin:16px 2px 8px;font-size:13px;font-weight:600;color:var(--mut);display:flex;align-items:center;gap:8px}
 .opt{font-size:11px;font-weight:600;color:var(--orange-hi);background:var(--soft);padding:2px 8px;border-radius:99px}
 .group input[type=text],.group textarea{background:var(--s2);border:1px solid var(--line);transition:border-color .2s,box-shadow .2s}
-.group input[type=text]:focus,.group textarea:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgb(232 88 31/.22)}
+.group input[type=text]:focus,.group textarea:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgb(188 51 69/.22)}
 .icons{grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:10px 6px}
 .icons button{width:48px;height:48px;min-height:48px;justify-self:center;border-radius:50%;background:var(--s2);color:var(--mut);box-shadow:none}
 .icons button[aria-pressed=true]{background:var(--orange);color:#fff;border-color:transparent}
@@ -251,7 +251,7 @@ h3 small{min-width:30px;height:30px;padding:0 9px;border-radius:99px;background:
 .thumbs button{background:var(--s2);color:var(--ink)}
 #eUseShared{border-radius:99px;background:var(--s2)}
 .coords{text-align:center;font-size:12px;margin-top:18px;letter-spacing:.2px}
-.danger{background:none;border:1px solid rgb(232 88 31/.35);border-radius:99px;box-shadow:none;margin-top:10px}
+.danger{background:none;border:1px solid rgb(188 51 69/.35);border-radius:99px;box-shadow:none;margin-top:10px}
 .danger.armed{background:var(--orange);color:#fff;border-color:transparent}
 #vShare .top .sp{width:44px}
 .lead{font-size:15px;line-height:1.5;color:var(--mut);margin:4px 2px 16px}
@@ -263,7 +263,7 @@ h3 small{min-width:30px;height:30px;padding:0 9px;border-radius:99px;background:
 .tk-cut::before{left:-10px}.tk-cut::after{right:-10px}
 #vShare .note{text-align:center;margin-top:16px}
 /* ---- location permission card ---- */
-.loccard{background:var(--ember-top),var(--s1);border:1px solid rgb(232 88 31/.45);box-shadow:var(--rim);border-radius:20px;padding:16px 18px 18px;margin-bottom:14px}
+.loccard{background:var(--ember-top),var(--s1);border:1px solid rgb(188 51 69/.45);box-shadow:var(--rim);border-radius:20px;padding:16px 18px 18px;margin-bottom:14px}
 .loccard .pip{float:right;width:56px;height:56px;margin:-2px -2px 6px 12px}.loccard .pip-svg{width:100%;height:100%}
 .loccard b{display:block;font-size:17px;font-weight:600}
 .loccard p{margin:4px 0 14px;font-size:14px;line-height:1.45;color:var(--mut)}
