@@ -2,6 +2,15 @@
 
 All notable changes to LineOfSight are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.4.0] - 2026-12-11
+
+The new look and guiding features from the 0.4.0 betas, now the main release.
+
+- Pure black (AMOLED) background with red, crimson and yellow, and a new app icon.
+- New home screen: position card with a steady precision reading, quick actions, swipe actions, and a bottom bar with Home and Guide.
+- Instant save with Undo and Add details.
+- Guiding by vibration, keep-screen-on, a closer/farther hint with walking time and a distance chart, and photos in the last few metres.
+
 ## [0.4.0-beta.2] - 2026-12-11 (beta)
 
 ### Changed
