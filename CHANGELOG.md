@@ -2,6 +2,11 @@
 
 All notable changes to LineOfSight are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.3.1] - 2026-12-11
+
+### Fixed
+- The 0.3.0 release was tagged on the wrong commit, so its source download had no Pip. 0.3.1 is the same app, released from the right code: Pip, plus the styles and scripts moved into `app.css` and `app.js`.
+
 ## [0.3.0] - 2026-12-11
 
 ### Added
