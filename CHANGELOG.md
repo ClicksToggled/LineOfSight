@@ -2,6 +2,11 @@
 
 All notable changes to LineOfSight are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.4.0-beta.2] - 2026-12-11 (beta)
+
+### Changed
+- The bottom bar has just **Home** and **Guide**. Settings is still on the gear at the top right and in the quick actions.
+
 ## [0.4.0-beta.1] - 2026-12-11 (beta)
 
 ### Changed
