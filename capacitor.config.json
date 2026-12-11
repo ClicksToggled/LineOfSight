@@ -2,9 +2,9 @@
   "appId": "io.github.clickstoggled.lineofsight",
   "appName": "LineOfSight",
   "webDir": "www",
-  "backgroundColor": "#201E1F",
+  "backgroundColor": "#000000",
   "android": {
-    "backgroundColor": "#201E1F",
+    "backgroundColor": "#000000",
     "allowMixedContent": false
   },
   "plugins": {

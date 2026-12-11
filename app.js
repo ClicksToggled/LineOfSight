@@ -1,5 +1,8 @@
 {
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+// settings: vibration guidance and keeping the screen on (both on unless turned off)
+const opts={vib:true,awake:true};try{Object.assign(opts,JSON.parse(localStorage.getItem('wp.opts')||'{}'))}catch(_){}
+const saveOpts=()=>{try{localStorage.setItem('wp.opts',JSON.stringify(opts))}catch(_){}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
@@ -20,16 +23,19 @@ const PIP_EYES={idle:'<ellipse cx="42" cy="59" rx="4.8" ry="7.2"/><ellipse cx="5
 const pipBody=c=>`<g transform="translate(50 54) scale(.86) rotate(33.4) translate(-45.6 -47.2)"><path d="${ARROW}" fill="${c}"/></g>`;
 // the frame fits Pip's real outline (x 21–77, y 24–82) with room to spare, so no part of Pip is ever cut off
 const pipSvg=(mood='idle')=>`<svg class="pip-svg" viewBox="16.5 20.5 65 65" aria-hidden="true">${pipBody('var(--ac)')}<g fill="var(--bg)" stroke="var(--bg)">${PIP_EYES[mood]}</g></svg>`;
-const appIcon=()=>`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="24" fill="#BC3345"/>${pipBody("#201E1F")}<g fill="#FEE17D">${PIP_EYES.idle}</g></svg>`;
+const appIcon=()=>`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="24" fill="#BC3345"/>${pipBody("#000")}<g fill="#FEE17D">${PIP_EYES.idle}</g></svg>`;
 (function setIcons(){
   const url='data:image/svg+xml,'+encodeURIComponent(appIcon());
   const link=(rel,href,type)=>{let l=document.querySelector(`link[rel="${rel}"]`);if(!l){l=document.createElement('link');l.rel=rel;document.head.appendChild(l)}if(type)l.type=type;l.href=href};
   link('icon',url,'image/svg+xml');
   // home-screen icon (iPhone/Android "Add to Home Screen") needs a PNG: draw the SVG at 180px
   const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=180;c.getContext('2d').drawImage(img,0,0,180,180);link('apple-touch-icon',c.toDataURL('image/png'))}catch(_){}};img.src=url;
-  const m=document.querySelector('meta[name=theme-color]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'theme-color'}));m.content='#201E1F'})();
+  const m=document.querySelector('meta[name=theme-color]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'theme-color'}));m.content='#000000'})();
 const openSet=o=>{$('#sheet').classList.toggle('on',o);$('#scrim').classList.toggle('on',o);$('#sheet').setAttribute('aria-hidden',!o);if(o)$('#setClose').focus();else $('#gearBtn').focus()};
-$('#gearBtn').onclick=()=>openSet(true);$('#setClose').onclick=$('#scrim').onclick=()=>openSet(false);
+$('#gearBtn').onclick=()=>openSet(true);
+$('#optVib').checked=opts.vib;$('#optAwake').checked=opts.awake;
+$('#optVib').onchange=e=>{opts.vib=e.target.checked;saveOpts();if(opts.vib)buzz(14)};
+$('#optAwake').onchange=e=>{opts.awake=e.target.checked;saveOpts();keepAwake(document.body.dataset.view==='vGuide')};$('#setClose').onclick=$('#scrim').onclick=()=>openSet(false);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('on'))openSet(false)});
 
 
@@ -67,8 +73,16 @@ let wps=store.load()||[];
 // ---- views ----
 let listDrawn=false;
 const DEPTH={vList:0,vGuide:1,vEdit:2,vShare:2};
+// settings: vibration guidance and keeping the screen on (both on unless turned off)
+// keep the screen on while the guide shows, so the arrow doesn't disappear mid-walk
+let wl=null;
+async function keepAwake(on){try{if(on&&opts.awake&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}
+  else if((!on||!opts.awake)&&wl){const w=wl;wl=null;await w.release()}}catch(_){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&document.body.dataset.view==='vGuide')keepAwake(true)});
 const show=id=>{const prev=document.querySelector('.view.on')?.id;const dir=prev&&DEPTH[id]<DEPTH[prev]?'back':'fwd';
-  document.querySelectorAll('.view').forEach(v=>{const on=v.id===id;v.classList.toggle('on',on);v.classList.remove('fwd','back');if(on&&prev!==id){void v.offsetWidth;v.classList.add(dir)}});scrollTo(0,0);render()};
+  document.querySelectorAll('.view').forEach(v=>{const on=v.id===id;v.classList.toggle('on',on);v.classList.remove('fwd','back');if(on&&prev!==id){void v.offsetWidth;v.classList.add(dir)}});scrollTo(0,0);document.body.dataset.view=id;
+  document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.tab===(id==='vGuide'?'guide':id==='vList'?'home':'')));
+  keepAwake(id==='vGuide');render()};
 // touch ripple: starts where the finger lands, grows to cover the control
 // press feedback: a quick tap lifts the finger in ~60 ms, before :active can show, so hold the pressed look for at least 140 ms
 document.addEventListener('pointerdown',e=>{const t=e.target.closest('button,.btn,.wp,label.file');if(!t||t.disabled)return;
@@ -85,8 +99,20 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>b.closest('#vE
 const ago=t=>{const m=(Date.now()-t)/6e4;return m<1?'just now':m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':m<2880?'yesterday':Math.round(m/1440)+' days ago'};
 const elevTxt=dz=>Math.abs(dz)<2?'Same height':`${Math.round(Math.abs(dz))} m ${dz>0?'above':'below'} you`;
 
+function drawCard(){
+  const n=wps.length;$('#helloSub').textContent=n?`${n} place${n>1?'s':''} saved`:'Save your first spot';
+  if(saving)return;
+  $('#saveBig').textContent=pos?`±${pos.acc<10?pos.acc.toFixed(1):Math.round(pos.acc)} m`:'–';
+  $('#saveMeta').textContent=pos?'GPS accuracy'+(pos.alt!=null?` · height ${Math.round(pos.alt)} m`:''):loc==='denied'||loc==='off'?'Location is off':'Waiting for GPS';
+  // the line on the card: GPS quality over the last minute (higher is sharper)
+  const now=Date.now(),f=fixLog.filter(x=>now-x.t<60000);
+  if(f.length>2){const t0=f[0].t,span=Math.max(1,now-t0),sm=f.map((x,i)=>{const w=f.slice(Math.max(0,i-3),i+4);return w.reduce((a,y)=>a+y.acc,0)/w.length});
+    const q=a=>34-Math.min(28,Math.max(0,(a-2)*4));
+    const pts=f.map((x,i)=>[(x.t-t0)/span*100,q(sm[i])]);let d='M'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
+    for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],mx=(x0+x1)/2;d+=`C${mx.toFixed(1)} ${y0.toFixed(1)} ${mx.toFixed(1)} ${y1.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`}
+    $('#sparkP').setAttribute('d',d)}}
 function renderList(){
-  const L=$('#list');
+  const L=$('#list');drawCard();
   {const c=$('#count'),n=String(wps.length);if(c.textContent!==n){if(c.textContent&&!RM())c.animate([{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.34,1.45,.64,1)'});c.textContent=n}c.hidden=!wps.length}
   // the list redraws on every GPS and compass update: only rebuild it when its contents change, or the fade-in replays and it flickers
   if(!wps.length){if(L.dataset.k!=='empty'){L.dataset.k='empty';L.innerHTML='<li class="empty">'+pipSvg('idle')+'<b>No saved places yet</b>Tap Save my location wherever you want to come back to.</li>';
@@ -95,7 +121,9 @@ function renderList(){
   const key=rows.map(r=>r.w.id+r.w.name+(r.w.custom||r.w.icon).length).join();
   if(L.dataset.k!==key){L.dataset.k=key;
     L.innerHTML=rows.map(({w})=>`<li><button class="wp" data-id="${esc(w.id)}"><span class="ic">${icon(w)}</span><span style="flex:1;min-width:0"><b>${esc(w.name)}</b><small></small></span><span class="d num"><span></span><em><svg class="mini" viewBox="0 0 100 100" aria-hidden="true"><g class="mr"><path d="M26 24C25 16 31 13 37 17L84 50C89 54 87 61 81 62L58 58C55 57.5 52 59 50.5 62L42 85C37 91 30 89 30 82Z" fill="currentColor" transform="translate(50 50) rotate(31) translate(-47.5 -49.3)"/></g></svg><i></i></em></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" stroke-linejoin="round"><path d="M9 18L15 12L9 6"/></svg></button></li>`).join('');
-    if(listDrawn)L.querySelectorAll('li').forEach(li=>li.style.animation='none');listDrawn=true}
+    if(listDrawn)L.querySelectorAll('li').forEach(li=>li.style.animation='none');listDrawn=true
+    if(freshId){const b=L.querySelector(`[data-id="${CSS.escape(freshId)}"]`);if(b)b.parentElement.classList.add('fresh');freshId=null}
+    $('#swHint').hidden=!(wps.length&&wps.length<3)}
   for(const {w,d} of rows){const b=L.querySelector(`[data-id="${CSS.escape(w.id)}"]`);if(!b)continue;
     b.querySelector('small').textContent=(w.alt!=null&&pos&&pos.alt!=null?elevTxt(w.alt-pos.alt)+' · ':'')+ago(w.t);
     b.querySelector('.d span').textContent=d==null?'–':fmtD(d);
@@ -103,7 +131,22 @@ function renderList(){
     b.querySelector('.d em i').textContent=pos?card(bearing(pos,w)):''}
 }
 
-let arrAng=0,shownD=null;
+let arrAng=0,shownD=null,hist=[],tickT=0,inCone=false;
+const TDN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5V19M12 19L19 12M12 19L5 12"/></svg>';
+const TUP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M12 5L5 12M12 5L19 12"/></svg>';
+// closer / farther over the last 15 s, a rough walking time, and the distance over the last 2 minutes
+function drawTrend(d){const now=Date.now();
+  if(!hist.length||now-hist[hist.length-1].t>=1000){hist.push({t:now,d});hist=hist.filter(h=>now-h.t<=120000)}
+  const old=hist.find(h=>now-h.t<=15000)||hist[0],delta=d-old.d,c=$('#gTrendChip');
+  const k=hist.length<3||Math.abs(delta)<2?'flat':delta<0?'down':'up';
+  if(c.dataset.k!==k||k!=='flat'){c.dataset.k=k;c.className='tchip '+k;c.innerHTML=k==='flat'?'Holding steady':`${k==='down'?TDN:TUP}${Math.round(Math.abs(delta))} m ${k==='down'?'closer':'farther'}`}
+  $('#gEta').textContent=d<15?'Almost there':`~${Math.max(1,Math.round(d/1.3/60))} min walk`;
+  if(hist.length<2){$('#gLine').setAttribute('d','');$('#gArea').setAttribute('d','');$('#gDot').style.opacity=0;return}
+  let lo=Math.min(...hist.map(h=>h.d)),hi=Math.max(...hist.map(h=>h.d));if(hi-lo<10){const m=(hi+lo)/2;lo=m-5;hi=m+5}
+  const X=h=>100-(now-h.t)/1200,Y=h=>4+32*(hi-h.d)/(hi-lo),pts=hist.map(h=>[X(h),Y(h)]);
+  const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(2)+' '+p[1].toFixed(2)).join('');
+  $('#gLine').setAttribute('d',line);$('#gArea').setAttribute('d',line+`L${pts[pts.length-1][0].toFixed(2)} 40L${pts[0][0].toFixed(2)} 40Z`);
+  const p=pts[pts.length-1],dot=$('#gDot');dot.style.opacity=1;dot.style.left=p[0]+'%';dot.style.top=(p[1]/40*100)+'%'}
 // the distance number rolls to its new value (about 0.45 s) instead of jumping
 let dShown=null,dAnim=0;
 function setDist(m){const el=$('#gDist');cancelAnimationFrame(dAnim);
@@ -123,10 +166,16 @@ function renderGuide(){
   wasHere=here;
   if(here&&!$('#pipWin'))$('#abox').insertAdjacentHTML('beforeend','<div class="pipwin" id="pipWin">'+pipSvg('happy')+'</div>');
   $('#abox').classList.toggle('arrived',here);
+  // last few metres: GPS can't get closer, so the photos and note take over
+  const near=here&&cur.photos.length>0;$('#vGuide').classList.toggle('near',near);$('#gLook').hidden=!near;
   arrAng=turn(arrAng,b-h);$('#arrow').style.transform=$('#ring').style.transform=`rotate(${arrAng}deg)`;
   // only change the number when the distance has really changed by a metre or more
   if(here||shownD==null||Math.abs(d-shownD)>=1||d>=1000)shownD=d;
   setDist(here?null:shownD);
+  drawTrend(d);
+  // vibration guidance: a double tick when you face it, then ticks that speed up as you get closer
+  if(opts.vib&&!here&&heading!=null){const cone=Math.abs(rel)<15;if(cone&&!inCone)buzz([12,50,12]);inCone=cone;
+    if(cone&&Date.now()-tickT>Math.min(2500,Math.max(450,d*22))){tickT=Date.now();buzz(14)}}else inCone=false;
   setHint(here?'':heading==null?'No compass reading yet — hold the phone flat':Math.abs(rel)<15?'Straight ahead':Math.abs(rel)>160?'Turn around':`Turn ${rel<0?'left':'right'} ${Math.round(Math.abs(rel))}°`);
   $('#gAcc').textContent=`GPS accuracy ±${Math.round(acc)} m`;
   const e=$('#gElev');
@@ -136,15 +185,48 @@ function renderGuide(){
   const txt=here?`Within ${Math.round(Math.max(6,acc))} m.${cur.note?' Look for: '+cur.note:' Check your photos to find the exact spot.'}`:d<25?'Very close — GPS gets fuzzy now. Use your photos and note.':'';
   m.hidden=!txt;m.textContent=txt;
 }
-function openGuide(w){cur=w;wasHere=false;shownD=null;$('#gNote').textContent=w.note||'';$('#gPhotos').innerHTML=w.photos.map(p=>`<img alt="Landmark photo" src="${esc(p)}">`).join('');show('vGuide')}
+function openGuide(w){cur=w;wasHere=false;shownD=null;hist=[];inCone=false;$('#gNote').textContent=w.note||'';$('#gPhotos').innerHTML=w.photos.map(p=>`<img alt="Landmark photo" src="${esc(p)}">`).join('');show('vGuide')}
 function render(){if($('#vList').classList.contains('on'))renderList();if($('#vGuide').classList.contains('on'))renderGuide()}
-$('#list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)openGuide(wps.find(w=>w.id===b.dataset.id))};
+$('#list').onclick=e=>{const b=e.target.closest('[data-id]');if(b&&!b._swiped)openGuide(wps.find(w=>w.id===b.dataset.id))};
+// swipe a saved place: right to start guiding, left to delete (with Undo)
+{const L=$('#list');let s=null;
+  L.addEventListener('pointerdown',e=>{const b=e.target.closest('.wp');if(!b||e.button>0)return;s={b,li:b.parentElement,x:e.clientX,y:e.clientY,dx:0,on:false,id:e.pointerId}});
+  L.addEventListener('pointermove',e=>{if(!s||e.pointerId!==s.id)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;
+    if(!s.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){s=null;return}if(Math.abs(dx)<12)return;
+      s.on=true;try{s.b.setPointerCapture(e.pointerId)}catch(_){}s.li.classList.add('swiping');s.b.classList.remove('prs')}
+    s.dx=dx;const arm=Math.abs(dx)>s.b.offsetWidth*.33;s.b.style.setProperty('--sx',dx+'px');s.li.dataset.dir=dx>0?'r':'l';
+    if(arm!==s.li.classList.contains('arm')){s.li.classList.toggle('arm',arm);if(arm)buzz(8)}});
+  const end=e=>{if(!s||e.pointerId!==s.id)return;const {b,li,dx,on}=s;s=null;if(!on)return;
+    b._swiped=true;setTimeout(()=>b._swiped=false,350);const go=Math.abs(dx)>b.offsetWidth*.33,w=wps.find(x=>x.id===b.dataset.id);
+    b.style.transform=`translateX(${dx}px)`;b.style.removeProperty('--sx');li.classList.remove('swiping','arm');void b.offsetWidth;
+    if(go&&dx<0&&w){b.style.transition='transform .22s cubic-bezier(.4,0,1,1)';b.style.transform='translateX(-110%)';
+      setTimeout(()=>foldAway(li,()=>{const i=wps.indexOf(w);wps=wps.filter(x=>x!==w);store.save();render();
+        snack(`Deleted ${w.name}`,'Undo',()=>{wps.splice(Math.max(0,i),0,w);store.save();render()})}),200);return}
+    b.style.transition='transform .34s cubic-bezier(.34,1.45,.64,1)';b.style.transform='';setTimeout(()=>b.style.transition='',360);
+    if(go&&dx>0&&w)setTimeout(()=>openGuide(w),160)};
+  L.addEventListener('pointerup',end);L.addEventListener('pointercancel',end)}
+// quick actions and the tab bar
+const nearest=()=>pos&&wps.length?wps.reduce((a,b)=>dist(pos,a)<=dist(pos,b)?a:b):wps[0];
+function quick(q){
+  if(q==='set')return openSet(true);
+  if(q==='import'){if(!pos)return toast('Waiting for GPS — try again in a moment');
+    openEdit({id:'w'+Date.now(),name:'Place '+(wps.length+1),icon:'pin',lat:pos.lat,lon:pos.lon,alt:pos.alt??null,acc:pos.acc,note:'',photos:[],t:Date.now()},true);
+    setTimeout(()=>{$('#eShared').scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'});$('#eShared').focus({preventScroll:true})},360);return}
+  if(!wps.length)return toast('Save a place first');
+  openGuide(q==='last'?wps.reduce((a,b)=>a.t>=b.t?a:b):q==='guide'&&cur&&wps.includes(cur)?cur:nearest())}
+document.querySelector('.qa').onclick=e=>{const b=e.target.closest('[data-q]');if(b)quick(b.dataset.q)};
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;t==='home'?show('vList'):quick(t==='set'?'set':'guide')};
+{const hr=new Date().getHours();$('#hello').textContent=hr>=5&&hr<12?'Good morning':hr>=12&&hr<18?'Good afternoon':'Good evening';$('#ava').innerHTML=pipSvg('idle')}
 
 // ---- saving: averages fresh GPS fixes until the position settles ----
 // Phone GPS errors drift slowly, so a few seconds of fixes are mostly the same error repeated: averaging over
 // a little longer (5–10 s) and dropping stray fixes helps. Tap the button again to save straight away.
-let saving=null;
-function saveMode(on){$('.savep').classList.toggle('saving',on);$('#saveH').textContent=on?'Hold still':'Save this spot';if(on&&!$('#savePip').firstChild)$('#savePip').innerHTML=pipSvg('search')}
+let saving=null,freshId=null;
+// a bar at the bottom with up to two actions (Undo, Add details); goes by itself after a few seconds
+function snack(text,a,fa,b,fb,ms=6000){const s=$('#snack'),A=$('#snackA'),B=$('#snackB');const hide=()=>{s.classList.remove('on');clearTimeout(s._t)};
+  $('#snackT').textContent=text;A.hidden=!a;B.hidden=!b;A.textContent=a||'';B.textContent=b||'';
+  A.onclick=()=>{hide();fa&&fa()};B.onclick=()=>{hide();fb&&fb()};s.classList.add('on');clearTimeout(s._t);s._t=setTimeout(hide,ms)}
+function saveMode(on){$('.savep').classList.toggle('saving',on);$('#saveH').textContent=on?'Hold still':'Your position';if(on&&!$('#savePip').firstChild)$('#savePip').innerHTML=pipSvg('search')}
 function estimate(fixes){
   if(!fixes.length)return null;
   const fit=fs=>{let W=0,la=0,lo=0,al=0,aw=0;for(const f of fs){const w=1/Math.max(1,f.acc)**2;W+=w;la+=f.lat*w;lo+=f.lon*w;if(f.alt!=null){al+=f.alt*w;aw+=w}}
@@ -164,7 +246,10 @@ function finishSave(){if(!saving)return;const sv=saving;saving=null;clearInterva
   // the live position starts from the saved spot, so the guide opens at 0 m instead of a few metres off and wandering
   // (locked: the phone hasn't moved since, so this is where it is until it moves)
   if(e.P&&kf){kf={lat:e.lat,lon:e.lon,alt:e.alt??kf.alt,P:Math.min(e.P,2),t:e.t,out:0};pos={...pos,lat:e.lat,lon:e.lon,alt:kf.alt}}
-  buzz(10);openEdit({id:'w'+Date.now(),name:'Place '+(wps.length+1),icon:'pin',lat:e.lat,lon:e.lon,alt:e.alt??null,acc:e.acc,note:'',photos:[],t:Date.now()},true)}
+  // saved straight away; details are optional (Undo or Add details in the bar at the bottom)
+  const w={id:'w'+Date.now(),name:'Place '+(wps.length+1),icon:'pin',lat:e.lat,lon:e.lon,alt:e.alt??null,acc:e.acc,note:'',photos:[],t:Date.now()};
+  wps.unshift(w);store.save();freshId=w.id;buzz([10,40,20]);render();
+  snack(`Saved · ±${Math.round(w.acc)} m`,'Undo',()=>{wps=wps.filter(x=>x!==w);store.save();render()},'Add details',()=>openEdit(w,false))}
 $('#saveBtn').onclick=()=>{
   if(saving)return finishSave();   // second tap: save now with what we have
   if(!pos){if(loc!=='granted'&&loc!=='waiting')checkLoc(true);return toast(loc==='granted'||loc==='waiting'?'Still finding GPS — try again in a moment':'Allow location to save places')}

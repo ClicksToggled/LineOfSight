@@ -2,12 +2,12 @@
 @font-face{font-family:"DM Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/dm-sans-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"DM Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/dm-sans-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 /* VOICE: calm and plain, a tool you trust when you're a bit lost.
-   COLOUR: warm near-black (#201E1F), one red (#BC3345) for actions, the arrow and Pip, crimson (#990134)
+   COLOUR: AMOLED black (#000), one red (#BC3345) for actions, the arrow and Pip, crimson (#990134)
    for the corner glow on cards, and yellow (#FEE17D) only for small highlights. DM Sans only.
    LAYOUT: phone-width column; list → guide → edit; settings as a bottom sheet. */
-:root{color-scheme:dark;--bg:#201E1F;--s1:#2B2829;--s2:#363233;--orange:#BC3345;--orange-hi:#FEE17D;--crimson:#990134;
+:root{color-scheme:dark;--bg:#000;--s1:#0F0E0F;--s2:#1A1819;--orange:#BC3345;--orange-hi:#FEE17D;--crimson:#990134;
   --base:var(--bg);--ac:var(--orange);--on:#fff;--ink:#FBF4E8;--mut:#ABA19C;
-  --card:var(--s1);--soft:rgb(153 1 52/.22);--line:rgb(255 255 255/.08);
+  --card:var(--s1);--soft:rgb(153 1 52/.22);--line:rgb(255 255 255/.07);
   --ok:var(--orange-hi);--okbg:rgb(254 225 125/.12);
   /* the ember light: a crimson corner glow on a dark card, plus a hairline of light on the top edge */
   --ember:radial-gradient(120% 110% at 100% 100%,rgb(153 1 52/.42),rgb(153 1 52/0) 58%);
@@ -311,3 +311,120 @@ input[type=text]:focus,textarea:focus{box-shadow:0 0 0 4px rgb(188 51 69/.18)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;
   transition-property:opacity,background-color,color,border-color,filter,box-shadow!important;transition-duration:.15s!important}
   button.prs,.btn.prs,.wp.prs,.hero.prs,label.file.prs{transform:none!important;filter:brightness(.85)}}
+
+/* ---- v4: AMOLED black, one bright card, quick actions, plain rows, tab bar ----
+   Pure black ground (#000); surfaces are barely-lifted blacks. The red card carries the one
+   live number; everything else stays quiet so the arrow and that card lead. Solid fills only. */
+:root{--ember:linear-gradient(transparent,transparent);--ember-top:linear-gradient(transparent,transparent);--rim:none;--soft:rgb(188 51 69/.16)}
+html,body{background:#000}
+.app{padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px)))}
+/* greeting */
+header{gap:12px;margin-bottom:22px}
+.ava{width:46px;height:46px;border-radius:50%;background:var(--s1);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.ava .pip-svg{width:30px;height:30px}
+.hi{flex:1;min-width:0}
+header h1#hello{font-size:20px;font-weight:600;letter-spacing:-.3px;margin:0;line-height:1.2}
+#helloSub{margin:1px 0 0;font-size:13px;color:var(--mut)}
+.gear{background:var(--s1);border:1px solid var(--line)}
+/* the red position card */
+.savep{position:relative;background:var(--orange);border:0;border-radius:24px;padding:18px 18px 18px;color:#fff;overflow:hidden;box-shadow:none}
+.savep h2,.savep #saveH{font-size:14px;font-weight:500;letter-spacing:0;margin:0;color:rgb(255 255 255/.82);line-height:1.3}
+.sbig{font-size:40px;font-weight:600;letter-spacing:-1.4px;line-height:1.1;margin-top:6px}
+.smeta{margin:4px 0 0;font-size:13px;color:rgb(255 255 255/.82)}
+.savep #saveSub{display:none;margin:6px 0 0;color:#fff;font-size:14px;max-width:30ch}
+.savep.saving #saveSub{display:block}.savep.saving .smeta{display:none}
+.savep .status{position:absolute;top:16px;right:16px;margin:0;background:rgb(0 0 0/.22);color:#fff;height:28px}
+.savep .status i,.savep .status.sim i{background:#FEE17D}
+.savep.saving .status{opacity:0}
+.savep .pip{position:absolute;top:12px;right:14px;width:48px;height:48px;--ac:#000;--bg:#FEE17D}
+.spark{position:absolute;right:0;top:56px;width:46%;height:64px;overflow:visible;pointer-events:none}
+.spark path{fill:none;stroke:rgb(255 255 255/.5);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.savep .hero{margin-top:18px;background:#000;color:#fff;height:54px;min-height:54px}
+.savep .hero svg{color:#FEE17D}
+.savep.saving{box-shadow:0 0 0 4px rgb(188 51 69/.28);border:0}
+/* quick actions */
+.qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:20px}
+.qa button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 2px 10px;min-height:84px;border-radius:18px;background:var(--s1);border:1px solid var(--line);font-size:12px;font-weight:500;color:var(--mut);box-shadow:none}
+.qa button svg{width:22px;height:22px;color:var(--ink)}
+.qa button.on{background:var(--crimson);border-color:transparent;color:#fff}.qa button.on svg{color:#fff}
+/* saved places: plain rows on black, a thin line between them */
+h3{margin:28px 4px 6px;font-size:18px}
+.swhint{margin:0 4px 6px;font-size:12px;color:var(--mut)}
+.list{gap:0}
+.list li{position:relative;border-radius:16px}
+.list li+li::before{content:"";position:absolute;left:62px;right:4px;top:0;height:1px;background:var(--line);z-index:1}
+.list .wp,.list li:first-child:not(:only-child) .wp{background:#000;border:0;border-radius:16px;box-shadow:none;color:var(--ink);padding:12px 4px;min-height:72px;touch-action:pan-y;position:relative;z-index:2}
+@media(hover:hover){.list .wp:hover{background:var(--s1)}}
+.list li:first-child:not(:only-child) .wp small,.list li:first-child:not(:only-child) .wp .d em,.list li:first-child:not(:only-child) .chev{color:var(--mut)}
+.list li:first-child:not(:only-child) .ic{background:var(--soft);color:var(--orange-hi)}
+.list li:first-child:not(:only-child) .wp .d em .mini{background:var(--soft);color:var(--orange-hi)}
+.list li:first-child:not(:only-child) .wp small::before{content:"Nearest";margin-right:6px;padding:0;background:none;color:var(--orange);font-size:12px;font-weight:600}
+.list .empty{background:var(--s1);border:1px solid var(--line)}
+/* swiping: what the row will do shows underneath it */
+.list li.swiping .wp,.list li.swiping .wp.prs{transition:none!important;filter:none}
+.list li.swiping{background:var(--s1)}
+.list li.swiping::after{content:"Guide";position:absolute;inset:0;display:flex;align-items:center;padding:0 20px;font-weight:600;font-size:14px;color:var(--mut);border-radius:16px;z-index:0}
+.list li.swiping[data-dir=l]::after{content:"Delete";justify-content:flex-end}
+.list li.swiping.arm[data-dir=r]{background:#FEE17D}.list li.swiping.arm[data-dir=r]::after{color:#000}
+.list li.swiping.arm[data-dir=l]{background:var(--crimson)}.list li.swiping.arm[data-dir=l]::after{color:#fff}
+.list li.fresh .wp{animation:fresh 1.4s var(--e-out)}
+@keyframes fresh{0%{background:var(--soft);transform:scale(.97)}30%{transform:none}100%{background:#000}}
+/* the bottom bar: Undo / Add details */
+.snack{position:fixed;left:50%;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px)));transform:translate(-50%,24px);opacity:0;pointer-events:none;
+  width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:6px;padding:8px 8px 8px 16px;border-radius:16px;background:var(--ink);color:#000;font-weight:600;font-size:15px;z-index:40;
+  transition:transform .22s var(--e-in),opacity .18s var(--e-in)}
+.snack.on{transform:translate(-50%,0);opacity:1;pointer-events:auto;transition:transform .42s var(--e-spring),opacity .2s var(--e-out)}
+.snack span{flex:1;min-width:0}
+.snack button{min-height:44px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--crimson);font-weight:700;font-size:14px;box-shadow:none}
+.snack button[hidden]{display:none}
+.toast{bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px)))}
+/* tab bar */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;gap:4px;background:#000;border-top:1px solid var(--line);
+  padding:6px 12px calc(6px + max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px)))}
+.tabs button{flex:0 1 140px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;padding:6px 0 4px;background:none;border:0;box-shadow:none;color:var(--mut);font-size:12px;font-weight:500;border-radius:14px}
+.tabs svg{width:22px;height:22px}
+.tabs button[aria-current]{color:var(--orange)}
+.tabs button[aria-current] svg{animation:tabpop .4s var(--e-spring)}
+@keyframes tabpop{0%{transform:scale(.8)}}
+body[data-view=vEdit] .tabs,body[data-view=vShare] .tabs{display:none}
+body[data-view=vEdit] .app,body[data-view=vShare] .app{padding-bottom:40px}
+/* guide: the trend card */
+.trend{margin-top:18px;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:14px 16px 10px}
+.tr-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tchip{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--s2);color:var(--mut);white-space:nowrap}
+.tchip svg{width:14px;height:14px}
+.tchip.down{background:rgb(254 225 125/.14);color:#FEE17D}
+.tchip.up{background:rgb(188 51 69/.2);color:#F07A89}
+.eta{font-size:13px;color:var(--mut);white-space:nowrap}
+.chart{position:relative;height:88px;margin-top:10px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.chart .ln{fill:none;stroke:var(--orange);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.chart .ar{fill:rgb(153 1 52/.28)}
+.chart i{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#FEE17D;box-shadow:0 0 0 4px rgb(254 225 125/.18);opacity:0;transition:left .5s var(--e-out),top .5s var(--e-out)}
+.tr-f{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:6px}
+.chip,.msg{background:var(--s1);border:1px solid var(--line)}
+/* last few metres: photos and note take over */
+.lookfor{margin:18px 4px 8px;font-size:13px;font-weight:600;color:#FEE17D}
+.near .trend{display:none}
+.near .photos{flex-direction:column;overflow:visible}
+.near .photos img{width:100%;height:auto;max-height:320px;object-fit:cover;border-radius:20px}
+.near .memo{font-size:18px;color:var(--ink);font-weight:500}
+/* settings switches */
+.sheet{background:#0F0E0F;border-top:1px solid var(--line)}
+label.sw{display:flex;align-items:center;gap:14px;margin:0 0 10px;padding:14px 16px;border-radius:18px;background:var(--s2);font-weight:400;cursor:pointer}
+label.sw>span{flex:1;min-width:0}label.sw b{display:block;font-size:15px;font-weight:600}label.sw small{display:block;font-size:13px;color:var(--mut);line-height:1.35;margin-top:2px}
+label.sw input{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;border-radius:99px;background:#3A3637;position:relative;margin:0;cursor:pointer;transition:background .25s var(--e-out)}
+label.sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .32s var(--e-spring)}
+label.sw input:checked{background:var(--orange)}label.sw input:checked::after{transform:translateX(20px)}
+label.sw input:focus-visible{outline:3px solid var(--orange-hi);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.snack{transform:translate(-50%,0)}}
+
+/* v4 fixes */
+.savep .smeta{color:rgb(255 255 255/.82)}
+.list li.swiping .wp,.list li.swiping .wp:active,.list li.swiping .wp.prs{transform:translateX(var(--sx,0px))!important;outline:none}
+.toast{opacity:0;transform:translate(-50%,40px)!important;transition:transform .22s var(--e-in),opacity .18s var(--e-in)!important;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)!important;transition:transform .42s var(--e-spring),opacity .2s var(--e-out)!important}
+.spark{left:auto;right:16px;top:58px;width:34%;height:44px}
+.savep .smeta{max-width:60%}
+.spark{top:46px;width:32%;height:34px}
+.savep .smeta{max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
