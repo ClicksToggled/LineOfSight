@@ -133,7 +133,7 @@ button:active,.btn:active,.wp:active{transform:scale(.96)!important;filter:brigh
 .wp:active{transform:scale(.98)!important}
 button:disabled{opacity:.7;cursor:progress}
 /* touch ripple from the finger, on the larger controls */
-.hero,.wp,.file,#gShare,.danger,#eUseShared,.help{position:relative;overflow:hidden;isolation:isolate}
+.hero,.primary,.wp,.file,#gShare,.danger,#eUseShared,.help{position:relative;overflow:hidden;isolation:isolate}
 .rip::after{content:"";position:absolute;left:var(--rx);top:var(--ry);width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:currentColor;opacity:.18;pointer-events:none;z-index:-1;animation:rip .55s var(--e-out) forwards}
 @keyframes rip{to{transform:scale(var(--rs));opacity:0}}
 /* save: busy spinner while averaging GPS */
@@ -190,7 +190,7 @@ header h1 span{color:var(--orange)}
 .hero{display:flex;width:100%;min-height:56px;height:56px;padding:0 24px;gap:10px;
   justify-content:center;border:0;border-radius:99px;background:var(--orange);box-shadow:none;color:#fff;font-size:17px}
 .hero:focus-visible{outline-color:var(--orange-hi)}
-.hero,.hero:hover,.hero:active{transform:none!important;filter:none!important;transition:none!important;animation:none!important}
+.hero{transition:transform .34s var(--e-spring),filter .2s var(--e-out),background-color .25s var(--e-out)!important}
 .hero svg{flex:none;width:22px;height:22px}
 
 /* saved places: separate dark cards; the nearest one is lit solid orange */
@@ -274,4 +274,40 @@ h3 small{min-width:30px;height:30px;padding:0 9px;border-radius:99px;background:
 .savep .pip{display:none;width:44px;height:44px;flex:none}.savep.saving .pip{display:block}.savep .pip-svg{width:100%;height:100%}
 .pipwin{position:absolute;inset:22%;opacity:0;transform:scale(.85);transition:opacity .3s,transform .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .pipwin .pip-svg{width:100%;height:100%}.arrived .pipwin{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---- motion pass 3: every tap answers, things arrive and leave instead of popping ---- */
+/* pressed look held for a moment so a quick tap still shows it (class set by app.js) */
+button.prs,.btn.prs{transform:scale(.95)!important;filter:brightness(.92);transition-duration:.08s!important;transition-timing-function:var(--e-out)!important}
+.wp.prs,.hero.prs{transform:scale(.975)!important;filter:brightness(.94);transition-duration:.08s!important}
+label.file.prs{transform:scale(.97);transition:transform .08s var(--e-out)}
+label.file{transition:transform .34s var(--e-spring)}
+/* live GPS dot breathes while fixes are arriving */
+.savep .status i{animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 0 5px rgb(254 225 125/.0),0 0 0 3px rgb(254 225 125/.22)}}
+/* settings gear turns as the sheet opens */
+.gear svg{transition:transform .5s var(--e-spring)}
+body:has(.sheet.on) .gear svg{transform:rotate(90deg)}
+/* the saving card glows gently while it averages */
+.savep{transition:border-color .4s var(--e-out),box-shadow .4s var(--e-out)}
+.savep.saving{border-color:rgb(188 51 69/.55);box-shadow:var(--rim),0 0 0 4px rgb(188 51 69/.12)}
+.savep .pip{animation:none}.savep.saving .pip{animation:pipIn .45s var(--e-spring)}
+@keyframes pipIn{from{opacity:0;transform:scale(.4) rotate(-20deg)}}
+/* Pip blinks now and then, and looks around while searching */
+.pip-svg g[stroke]{transform-box:fill-box;transform-origin:50% 50%}.pip-svg g[stroke]:has(ellipse){animation:blink 5.5s infinite}
+@keyframes blink{0%,94%,100%{transform:none}96.5%{transform:scaleY(.12)}}
+.savep .pip-svg g[stroke]{animation:look 2.2s ease-in-out infinite}
+@keyframes look{0%,100%{transform:translateX(-1.5px)}50%{transform:translateX(2.5px)}}
+/* arriving: Pip hops once and the dotted ring sends out a soft pulse */
+.arrived .pipwin .pip-svg{animation:hop .7s var(--e-spring) .15s both}
+@keyframes hop{0%{transform:translateY(0) scale(.9)}40%{transform:translateY(-12%) scale(1.04)}100%{transform:none}}
+.arrowbox::after{content:"";position:absolute;inset:18%;border-radius:50%;border:2px solid var(--ac);opacity:0;pointer-events:none}
+.arrowbox.arrived::after{animation:ping 1.1s var(--e-out) .1s}
+@keyframes ping{0%{opacity:.55;transform:scale(.7)}100%{opacity:0;transform:scale(1.35)}}
+/* list rows: a new place slides in, and rows answer the finger */
+.list li{transition:transform .34s var(--e-spring)}
+/* inputs: the focus ring fades in instead of snapping */
+input[type=text],textarea{transition:border-color .2s var(--e-out),box-shadow .25s var(--e-out)}
+input[type=text]:focus,textarea:focus{box-shadow:0 0 0 4px rgb(188 51 69/.18)}
+/* reduced motion: no movement or loops, but colour and fades still answer, so taps never feel dead */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;
+  transition-property:opacity,background-color,color,border-color,filter,box-shadow!important;transition-duration:.15s!important}
+  button.prs,.btn.prs,.wp.prs,.hero.prs,label.file.prs{transform:none!important;filter:brightness(.85)}}

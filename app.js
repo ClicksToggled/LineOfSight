@@ -1,4 +1,5 @@
 {
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
@@ -33,7 +34,13 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contai
 
 
 // ---- first-run guide ----
-const welcome=on=>{$('#welcome').hidden=!on;if(!on)try{localStorage.setItem('wp.seen','1')}catch(_){}};
+// fold a card away (fade, shrink, then close the gap) instead of making it vanish
+function foldAway(el,done){if(el.hidden||el._folding)return;if(RM()){el.hidden=true;done&&done();return}
+  el._folding=true;const h=el.offsetHeight,mb=getComputedStyle(el).marginBottom;el.style.overflow='hidden';el.style.height=h+'px';
+  el.animate([{opacity:1,transform:'scale(1)',height:h+'px',marginBottom:mb},{opacity:0,transform:'scale(.97)',height:h+'px',marginBottom:mb,offset:.45},{opacity:0,transform:'scale(.97)',height:'0px',marginBottom:'0px'}],
+    {duration:380,easing:'cubic-bezier(.22,1,.36,1)'}).onfinish=()=>{el.hidden=true;el.style.overflow=el.style.height='';el._folding=false;done&&done()}}
+function slideIn(el){el.hidden=false;if(!RM())el.animate([{opacity:0,transform:'translateY(-8px) scale(.98)'},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'})}
+const welcome=on=>{if(on)$('#welcome').hidden=false;else foldAway($('#welcome'));if(!on)try{localStorage.setItem('wp.seen','1')}catch(_){}};
 // the quick guide is for brand-new users only: it shows on the very first open and is marked seen
 // straight away, so it never comes back on its own (anyone with saved places or a chosen palette is not new)
 let seen=null;try{seen=localStorage.getItem('wp.seen')||localStorage.getItem('wp.v1')||localStorage.getItem('wp.pal')}catch(_){}
@@ -63,7 +70,13 @@ const DEPTH={vList:0,vGuide:1,vEdit:2,vShare:2};
 const show=id=>{const prev=document.querySelector('.view.on')?.id;const dir=prev&&DEPTH[id]<DEPTH[prev]?'back':'fwd';
   document.querySelectorAll('.view').forEach(v=>{const on=v.id===id;v.classList.toggle('on',on);v.classList.remove('fwd','back');if(on&&prev!==id){void v.offsetWidth;v.classList.add(dir)}});scrollTo(0,0);render()};
 // touch ripple: starts where the finger lands, grows to cover the control
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('.wp,.file,#gShare,.danger,#eUseShared,.help');if(!b||b.disabled)return;
+// press feedback: a quick tap lifts the finger in ~60 ms, before :active can show, so hold the pressed look for at least 140 ms
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('button,.btn,.wp,label.file');if(!t||t.disabled)return;
+  t.classList.add('prs');t._pt=performance.now();
+  const up=()=>{removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+    setTimeout(()=>t.classList.remove('prs'),Math.max(0,140-(performance.now()-t._pt)))};
+  addEventListener('pointerup',up);addEventListener('pointercancel',up)},{passive:true});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.hero,.primary,.wp,.file,#gShare,.danger,#eUseShared,.help');if(!b||b.disabled)return;
   const r=b.getBoundingClientRect();b.style.setProperty('--rx',(e.clientX-r.left)+'px');b.style.setProperty('--ry',(e.clientY-r.top)+'px');b.style.setProperty('--rs',(Math.hypot(r.width,r.height)/8).toFixed(1));
   b.classList.remove('rip');void b.offsetWidth;b.classList.add('rip');clearTimeout(b._rt);b._rt=setTimeout(()=>b.classList.remove('rip'),600)},{passive:true});
 document.addEventListener('touchstart',()=>{},{passive:true}); // lets iPhone show the pressed state
@@ -74,7 +87,7 @@ const elevTxt=dz=>Math.abs(dz)<2?'Same height':`${Math.round(Math.abs(dz))} m ${
 
 function renderList(){
   const L=$('#list');
-  $('#count').textContent=wps.length;$('#count').hidden=!wps.length;
+  {const c=$('#count'),n=String(wps.length);if(c.textContent!==n){if(c.textContent&&!RM())c.animate([{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.34,1.45,.64,1)'});c.textContent=n}c.hidden=!wps.length}
   // the list redraws on every GPS and compass update: only rebuild it when its contents change, or the fade-in replays and it flickers
   if(!wps.length){if(L.dataset.k!=='empty'){L.dataset.k='empty';L.innerHTML='<li class="empty">'+pipSvg('idle')+'<b>No saved places yet</b>Tap Save my location wherever you want to come back to.</li>';
       if(listDrawn)L.firstChild.style.animation='none';listDrawn=true}return}
@@ -91,6 +104,14 @@ function renderList(){
 }
 
 let arrAng=0,shownD=null;
+// the distance number rolls to its new value (about 0.45 s) instead of jumping
+let dShown=null,dAnim=0;
+function setDist(m){const el=$('#gDist');cancelAnimationFrame(dAnim);
+  if(m==null){if(el.textContent!=='You’re here'){el.textContent='You’re here';if(!RM())el.animate([{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.34,1.45,.64,1)'})}dShown=null;return}
+  if(dShown==null||RM()||Math.abs(m-dShown)>500){dShown=m;el.textContent=fmtD(m);return}
+  const a=dShown,t0=performance.now(),step=t=>{const k=Math.min(1,(t-t0)/450),e=1-Math.pow(1-k,3);dShown=a+(m-a)*e;el.textContent=fmtD(dShown);if(k<1)dAnim=requestAnimationFrame(step)};dAnim=requestAnimationFrame(step)}
+// the hint cross-fades only when its meaning changes (not on every degree)
+function setHint(t){const el=$('#gHint'),kind=t.replace(/\d+°/,'');if(el._k!==kind&&!RM()&&el._k!=null)el.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'});el._k=kind;el.textContent=t}
 const turn=(prev,target)=>prev+((target-prev+540)%360-180);
 function renderGuide(){
   if(!cur)return;
@@ -105,8 +126,8 @@ function renderGuide(){
   arrAng=turn(arrAng,b-h);$('#arrow').style.transform=$('#ring').style.transform=`rotate(${arrAng}deg)`;
   // only change the number when the distance has really changed by a metre or more
   if(here||shownD==null||Math.abs(d-shownD)>=1||d>=1000)shownD=d;
-  $('#gDist').textContent=here?'You’re here':fmtD(shownD);
-  $('#gHint').textContent=here?'':heading==null?'No compass reading yet — hold the phone flat':Math.abs(rel)<15?'Straight ahead':Math.abs(rel)>160?'Turn around':`Turn ${rel<0?'left':'right'} ${Math.round(Math.abs(rel))}°`;
+  setDist(here?null:shownD);
+  setHint(here?'':heading==null?'No compass reading yet — hold the phone flat':Math.abs(rel)<15?'Straight ahead':Math.abs(rel)>160?'Turn around':`Turn ${rel<0?'left':'right'} ${Math.round(Math.abs(rel))}°`);
   $('#gAcc').textContent=`GPS accuracy ±${Math.round(acc)} m`;
   const e=$('#gElev');
   if(cur.alt!=null&&pos.alt!=null){const dz=cur.alt-pos.alt;e.innerHTML=Math.abs(dz)<2?`${LV} Same height`:`${dz>0?UP:DN} ${Math.round(Math.abs(dz))} m <span>${dz>0?'above you':'below you'}</span>`}
@@ -211,7 +232,7 @@ const LOC={
                :['Location is blocked','Allow location for this site in your browser’s site settings, then tap Try again.','Try again'],
   off:['Turn on Location','Your phone’s location is switched off. Turn on Location from the quick settings, then tap Try again.','Try again'],
   unsupported:['No location on this device','This device or browser can’t share its location, so places can’t be saved here.',null]};
-function locUI(){const c=$('#locCard'),t=LOC[loc];c.hidden=!t;
+function locUI(){const c=$('#locCard'),t=LOC[loc];if(!t)foldAway(c);else if(c.hidden)slideIn(c);
   if(t){const m=loc==='prompt'?'idle':loc==='coarse'?'look':'sleep';if($('#locPip').dataset.m!==m){$('#locPip').dataset.m=m;$('#locPip').innerHTML=pipSvg(m)}}
   if(t){$('#locT').textContent=t[0];$('#locP').textContent=t[1];$('#locBtn').hidden=!t[2];$('#locBtn').textContent=t[2]||''}
   const pl=$('#gpsPill');pl.className='status'+(pos&&(loc==='granted'||loc==='coarse')?'':' sim');
