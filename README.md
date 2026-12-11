@@ -23,6 +23,11 @@
   <img src="docs/screenshots/edit.png" width="230" alt="Edit screen with name, icon picker, photos and note">
 </p>
 
+<p align="center">
+  <a href="docs/video/lineofsight-launch.mp4"><img src="docs/video/lineofsight-launch.jpg" width="720" alt="LineOfSight launch video: tap to watch (20 seconds)"></a><br>
+  <sub>▶ <a href="docs/video/lineofsight-launch.mp4">Watch the 20-second video</a></sub>
+</p>
+
 ---
 
 ## What it does
@@ -118,6 +123,7 @@ manifest.webmanifest    install details (name, icons, colours)
 sw.js                   service worker that keeps the app working offline
 icons/                  app icon (SVG source and PNG sizes)
 docs/screenshots/       images used in this README
+docs/video/             the 20-second launch video and its poster
 docs/share-format.md    the text format used to share places
 fonts/                  DM Sans, bundled so the app needs no connection
 android/                Android project (Capacitor) that wraps the web app into the APK
